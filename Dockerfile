@@ -6,7 +6,10 @@ WORKDIR /app
 
 RUN apk add --no-cache git
 
+
 COPY go.mod go.sum ./
+
+RUN go env -w GOFLAGS=-buildvcs=false
 
 #RUN go mod download
 
