@@ -5,7 +5,7 @@ Comandos para ejecutar
 docker build -t darky-backend .
 
 ## Prender contenedor 
-docker run --name darky-backend -p 50604:8080 -v ./:/app darky-backend
+docker run --name darky-backend -p 50604:3000 -v ./:/app darky-backend
 
 
 # Entrar al servidor

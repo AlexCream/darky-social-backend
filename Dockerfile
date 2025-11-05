@@ -15,7 +15,7 @@ RUN go env -w GOFLAGS=-buildvcs=false
 
 # Build app
 
-EXPOSE 8080
+EXPOSE 3000
 
 CMD ["tail", "-f", "/dev/null"]
 
