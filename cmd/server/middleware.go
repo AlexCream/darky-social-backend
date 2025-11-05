@@ -13,6 +13,7 @@ func secureHeaders(next http.Handler) http.Handler {
 		apiKey := r.Header.Get("x-api-key")
 
 		if apiKey != "CHANGE_ME_API_KEY" {
+			// k show
 			response := data.Response{}
 			app := &application{}
 			response.Ok = false
