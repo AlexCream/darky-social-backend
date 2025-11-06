@@ -6,10 +6,10 @@ import (
 	"log"
 	"net/http"
 	"os"
-
+	"github.com/joho/godotenv"
 	_ "github.com/go-sql-driver/mysql"
 
-		"darky.foxowdv.net/internal/models"
+	"darky.foxowdv.net/internal/models"
 )
 
 // Global application dependencies
@@ -41,7 +41,9 @@ func openDB (dsn string) (*sql.DB, error) {
 func main() {
 	// Define command line flags
 	addr := flag.String("addr", ":8080", "HTTP network address")
-	dsn := flag.String("dsn", "darky:pass@tcp(mysql:3306)/darky?parseTime=true", "MySQL data source name")
+	godotenv.Load("/etc/.env")
+
+	dsn := os.Getenv("DB_DSN")
 	flag.Parse()
 
 
@@ -51,7 +53,7 @@ func main() {
 
 
 	// Initialize database
-	db, err := openDB(*dsn)
+	db, err := openDB(dsn)
 	if err != nil {
 		errorLog.Fatal(err)
 	}
