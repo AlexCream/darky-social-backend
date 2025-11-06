@@ -40,7 +40,7 @@ func openDB (dsn string) (*sql.DB, error) {
 
 func main() {
 	// Define command line flags
-	addr := flag.String("addr", ":8080", "HTTP network address")
+	addr := flag.String("addr", ":3000", "HTTP network address")
 	godotenv.Load("/etc/.env")
 
 	dsn := os.Getenv("DB_DSN")
