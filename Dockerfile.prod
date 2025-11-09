@@ -1,0 +1,24 @@
+FROM golang:1.24-alpine
+
+RUN mkdir /app
+WORKDIR /app
+
+RUN apk add --no-cache git
+
+COPY . .
+
+RUN echo 'DB_DSN=darky:CHANGE_ME@tcp(db-host:3306)/darky?parseTime=true' > /etc/.env
+#RUN echo 'MONGO_DSN=darky:CHANGE_ME@tcp(db-host:3306)/darky?parseTime=true' >> /etc/.env
+
+RUN go env -w GOFLAGS=-buildvcs=false
+RUN go build -o server ./cmd/server
+
+EXPOSE 3000
+
+CMD ["./server"]
+
+
+
+
+
+
