@@ -22,12 +22,13 @@ func (app *application) routes() http.Handler {
 	// Routes
 
 	// Maestro
-	router.Handler(http.MethodGet, "/", dynamic.ThenFunc(app.hello))
+	//router.Handler(http.MethodGet, "/", dynamic.ThenFunc(app.hello))
 
 	
 	// Manejadores para recursos de usuario
-	/*
+	
 	router.Handler(http.MethodPost, "/api/auth/register", dynamic.ThenFunc(app.registerUser))
+	/*
 	router.Handler(http.MethodPost, "/api/auth/verify-email", dynamic.ThenFunc(app.verifyEmail))
 	router.Handler(http.MethodPatch, "/api/users/me/email", dynamic.ThenFunc(app.updateUserEmail))
 	router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
