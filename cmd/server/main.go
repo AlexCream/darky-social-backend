@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"os"
 	"github.com/joho/godotenv"
-	"github.com/go-sql-driver/mysql"
+	_ "github.com/go-sql-driver/mysql"
 
 	"darky.foxowdv.net/internal/models"
 )

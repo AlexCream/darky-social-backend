@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"github.com/julienschmidt/httprouter"
 	"github.com/justinas/alice"
+	"log"
 )
 
 
@@ -22,14 +23,14 @@ func (app *application) routes() http.Handler {
 	// Routes
 
 	// Maestro
-	//router.Handler(http.MethodGet, "/", dynamic.ThenFunc(app.hello))
+	router.Handler(http.MethodGet, "/", dynamic.ThenFunc(app.hello))
 
 	
 	// Manejadores para recursos de usuario
 	
 	router.Handler(http.MethodPost, "/api/auth/register", dynamic.ThenFunc(app.registerUser))
 	/*
-	router.Handler(http.MethodPost, "/api/auth/verify-email", dynamic.ThenFunc(app.verifyEmail))
+	router.Handler(http.MethodPost, "/api/auth/verify-account", dynamic.ThenFunc(app.verifyAccount))
 	router.Handler(http.MethodPatch, "/api/users/me/email", dynamic.ThenFunc(app.updateUserEmail))
 	router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
 	router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
@@ -117,6 +118,7 @@ func (app *application) routes() http.Handler {
 
 	standard := alice.New(app.recoverPanic, app.logRequest, secureHeaders)
 
+	log.Println("Rutas añadidas de forma exitosa")
 	return standard.Then(router)
 
 }

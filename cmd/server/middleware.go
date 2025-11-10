@@ -3,15 +3,16 @@ package main
 import (
  "fmt"
  "net/http"
- "darky.foxowdv.net/internal/data"
+ //"darky.foxowdv.net/internal/data"
 )
 
 func secureHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func (w http.ResponseWriter, r *http.Request) {
 		
 		origin := r.Header.Get("Origin")
-		apiKey := r.Header.Get("x-api-key")
+		//apiKey := r.Header.Get("x-api-key")
 
+		/*
 		if apiKey != "CHANGE_ME_API_KEY" {
 			// k show
 			response := data.Response{}
@@ -22,6 +23,7 @@ func secureHeaders(next http.Handler) http.Handler {
 			app.sendJsonResponse(&response, w)
 			return 
 		}
+		*/
 
 		if origin != "" {
 			w.Header().Set("Access-Control-Allow-Origin", origin)

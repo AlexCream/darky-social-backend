@@ -26,4 +26,4 @@ type Claims struct {
 	Id		int			`json:"id"`
 	User 	string 		`json:"user"`
 	jwt.RegisteredClaims
-}	
+}

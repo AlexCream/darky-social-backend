@@ -2,42 +2,41 @@ package models
 
 import (
 	"database/sql"
+	"golang.org/x/crypto/bcrypt"
 
-	"darky.foxowdv.net/internal/data"
+	//"darky.foxowdv.net/internal/data"
 )
 
 type UserModel struct {
 	DB * sql.DB
 }
 
-func (m *UserModel) GetUsers() ([]*data.DataUser, error) {
-	stmt := `CALL GetUsers();`
+func (m *UserModel) Insert(email, password, username string) (int, error) {
 
-	rows, err := m.DB.Query(stmt)//, parametro)
+	// HASHEO DE LA CONTRASEÑA
+	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), 12)
+	
+	if err != nil {
+		return 0, err
+	}
+
+	// CREACION DEL STATEMENT
+	stmt := `INSERT INTO users (email, hashed_password, username, date_register) VALUES(?, ?, ?, NOW())`
+
+	// EJECUCION DEL QUERY
+	result, err := m.DB.Exec(stmt, email, string(hashedPassword), username)
 
 	if err != nil {
-		return nil, err
+		// MANEJAR EL ERROR DE CLAVES UNICAS YA EXISTENTES (USERNAME O EMAIL)
+		return 0, err
 	}
 
-	defer rows.Close()
-
-	usersList := []*data.DataUser{}
-
-	for rows.Next() {
-		e := &data.DataUser{}
-		err := rows.Scan(&e.Id, &e.Email)
-
-		if err != nil {
-			return nil, err
-		}
-
-		usersList = append(usersList, e)
+	// OBTENCION DEL ID DE USUARIO
+	id, err := result.LastInsertId()
+	if err != nil {
+		return 0, err
 	}
 
-	if err = rows.Err(); err != nil {
-		return nil, err;
-	}
-
-	return usersList, err
+	return int(id), nil
 }
 

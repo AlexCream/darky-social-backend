@@ -19,17 +19,8 @@ func (app *application) hello(w http.ResponseWriter, r *http.Request) {
 
 	response := data.Response{}
 
-	userslist, err := app.user.GetUsers()
-
-	if err != nil {
-		response.Ok = false;
-		response.StatusCode = http.StatusInternalServerError
-		app.sendJsonResponse(&response, w)
-		return 
-	}
-
 	response.Ok = true;
-	response.Data = userslist;
+	response.Data = "HOLA";
 	response.StatusCode = http.StatusOK
 	app.sendJsonResponse(&response, w)
 }
