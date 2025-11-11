@@ -17,10 +17,12 @@ type DataHello struct {
 	Name string		`json:"name"`
 }
 
+/*
 type DataUser struct {
 	Id				int		`json:"id"`
 	Email string		`json:"email"`
 }
+*/
 
 type Claims struct {	
 	Id		int			`json:"id"`

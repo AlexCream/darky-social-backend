@@ -23,22 +23,21 @@ func (app *application) routes() http.Handler {
 	// Routes
 
 	// Maestro
-	router.Handler(http.MethodGet, "/", dynamic.ThenFunc(app.hello))
+	//router.Handler(http.MethodGet, "/", dynamic.ThenFunc(app.hello))
 
 	
 	// Manejadores para recursos de usuario
-	
 	router.Handler(http.MethodPost, "/api/auth/register", dynamic.ThenFunc(app.registerUser))
-	/*
 	router.Handler(http.MethodPost, "/api/auth/verify-account", dynamic.ThenFunc(app.verifyAccount))
-	router.Handler(http.MethodPatch, "/api/users/me/email", dynamic.ThenFunc(app.updateUserEmail))
+	router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
+	
+	/*router.Handler(http.MethodPatch, "/api/users/me/email", dynamic.ThenFunc(app.updateUserEmail))
 	router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
+	router.Handler(http.MethodPost, "/api/users/me/verify-changes", dynamic.ThenFunc(app.VerifyUpdateUser))
 	router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
-	*/
 
 	// Manejadores para recursos de sesion
-	/*
-	router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
+	
 	router.Handler(http.MethodPost, "/api/auth/refresh", dynamic.ThenFunc(app.refreshToken))
 	router.Handler(http.MethodPost, "/api/auth/logout", dynamic.ThenFunc(app.logoutUser))
 	*/
@@ -58,7 +57,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodGet, "/api/users/me/followers", dynamic.ThenFunc(app.listFollowers))
 	router.Handler(http.MethodGet, "/api/users/:id/followers/count", dynamic.ThenFunc(app.countFollowers))
 	router.Handler(http.MethodGet, "/api/users/me/following", dynamic.ThenFunc(app.listFollowing))
-	router.Handler(http.MethodPost, "/api/users/me/following/", dynamic.ThenFunc(app.followUser))
+	**router.Handler(http.MethodPost, "/api/users/me/following/", dynamic.ThenFunc(app.followUser))
 	router.Handler(http.MethodDelete, "/api/users/me/following/:id", dynamic.ThenFunc(app.unfollowUser))
 	*/
 

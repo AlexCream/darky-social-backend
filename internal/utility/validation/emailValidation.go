@@ -1,6 +1,5 @@
-package models
+package validation
 
-import "net/mail"
 
 func IsValidEmailSimple(email string) bool {
     _, err := mail.ParseAddress(email)
