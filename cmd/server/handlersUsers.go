@@ -1,4 +1,4 @@
-package handlers
+package main
 
 import (
 	"net/http"
@@ -13,7 +13,7 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
     // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
     if err := app.readJSON(w, r, &input); err != nil {
         // La lógica de registro de error ya está en readJSON, solo enviamos la respuesta.
-        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
+        app.errorResponse(w, err)(w, "Solicitud inválida", http.StatusBadRequest)
         return
     }
 
@@ -181,24 +181,3 @@ func (app *application) VerifyUpdateUser(w http.ResponseWriter, r *http.Request)
     app.sendJsonResponse(&response, w)
 }
 
-func (app *application) errorResponse(w http.ResponseWriter, errorMsg string, status int) {
-    // Creamos una instancia de tu estructura de respuesta de datos
-    response := data.Response{
-        Ok:          false,
-        Error:       errorMsg,
-        StatusCode:  status,
-    }
-    
-    // Usamos tu método existente para enviar la respuesta JSON
-    app.sendJsonResponse(&response, w)
-}
-
-func (app *application) readJSON(w http.ResponseWriter, r *http.Request, dst interface{}) error {
-    defer r.Body.Close() // CERRAR EL CUERPO DE LA PETICIÓN
-    
-    err := json.NewDecoder(r.Body).Decode(dst)
-    if err != nil {
-        app.errorLog.Println("Error al decodificar el cuerpo de la petición:", err)
-    }
-    return err
-}

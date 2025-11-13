@@ -1,4 +1,4 @@
-package data
+package dataBody
 
 type LoginInput struct {
     Email    string `json:"email"`

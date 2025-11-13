@@ -1,4 +1,4 @@
-package handlers
+package main
 
 import( 
     "darky.foxowdv.net/internal/crypto"

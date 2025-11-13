@@ -1,4 +1,4 @@
-package data
+package dataBody
 
 // BODY DE LAS SOLICITUDES POST
 // User Registration

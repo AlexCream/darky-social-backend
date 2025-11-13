@@ -1,4 +1,4 @@
-package models
+package procedures
 
 // Actualiza el nombre de usuario
 func InsertFollow(idFollows int, idFollowed int) error {
