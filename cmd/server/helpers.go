@@ -15,16 +15,25 @@ import (
 )
 
 
-func (app *application) clientError(w http.ResponseWriter, status int) {
-	http.Error(w, http.StatusText(status), status)
+func (app *application) clientError(w http.ResponseWriter, status int, message string) {
+
+	response := &data.Response{
+		Error: message,
+	}
+
+	app.sendJsonResponse(w, status, response)
 }
 
 
-func (app *application) serverError(w http.ResponseWriter, err error) {
+func (app *application) serverError(w http.ResponseWriter, err error, message string) {
 	trace := fmt.Sprintf("%s\n%s", err.Error(), debug.Stack())
 	app.errorLog.Output(2, trace)
 
-	http.Error(w, http.StatusText(http.StatusInternalServerError), http.StatusInternalServerError)
+	response := &data.Response{
+		Error: message,
+	}
+
+	app.sendJsonResponse(w, http.StatusInternalServerError, response)
 }
 
 func (app *application) generateJWT(id int, user string) (string, error) {
@@ -69,20 +78,21 @@ func (app * application) validateToken(token string, w http.ResponseWriter) (*da
 
 
 func (app *application) notFound(w http.ResponseWriter) {
-	app.clientError(w, http.StatusNotFound)
+	app.clientError(w, http.StatusNotFound, "No encontrado")
 }
 
 
-func (app * application) sendJsonResponse(response *data.Response, w http.ResponseWriter) {
-
+func (app * application) sendJsonResponse(w http.ResponseWriter, statusCode int, response *data.Response) {
 	jsonData, err := json.Marshal(&response)
 	if err != nil {
-		app.serverError(w, err)
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte(`{"error":"Error al codificar la respuesta"}`))
+		app.errorLog.Output(2, err.Error())
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.Write([]byte(jsonData))
+	w.WriteHeader(statusCode)
+	w.Write(jsonData)
 }
 
 

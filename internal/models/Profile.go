@@ -19,13 +19,6 @@ func (m *ProfileModel) UpdateUsername(userID int, username string) error {
 }
 
 
-// Actualiza el nombre de usuario
-func (m *ProfileModel) UpdateUsername(userID int, username string) error {
-    stmt := `CALL UpdateName(?, ?)`
-    _, err := m.DB.Exec(stmt, userID, username)
-    return err
-}
-
 // Actualiza la biografía
 func (m *ProfileModel) UpdateBiography(userID int, biography string) error {
     stmt := `CALL UpdateBiography(?, ?)`

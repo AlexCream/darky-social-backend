@@ -6,11 +6,16 @@ import (
 
 // General
 type Response struct {
-	Ok	 		bool 		`json:"ok"`
-	StatusCode  int 		`json:"status_code"`
 	Data        interface{} `json:"data,omitempty"`
 	Error       string      `json:"error,omitempty"`
 }
+
+type Success struct {
+	Id			string 	`json:"id"`
+	Message		string 	`json:"message"`
+}
+
+
 
 type DataHello struct {
 	API_KEY			string	`json:"API_KEY"`
@@ -21,4 +26,10 @@ type Claims struct {
 	Id		int			`json:"id"`
 	User 	string 		`json:"user"`
 	jwt.RegisteredClaims
+}
+
+type UserRegister struct {
+	Username string		`json:"username"`
+	Email string		`json:"email"`
+	Password string		`json:"password"`
 }

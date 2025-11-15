@@ -6,8 +6,11 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"time"
 	"github.com/joho/godotenv"
 	_ "github.com/go-sql-driver/mysql"
+	"github.com/alexedwards/scs/mysqlstore"
+	"github.com/alexedwards/scs/v2"
 
 	"darky.foxowdv.net/internal/models"
 )
@@ -19,9 +22,11 @@ type application struct {
 	infoLog					*log.Logger
 
 	// Models table date gateway
-	models 					models.Models
-	// user					*models.UserModel
+	user					*models.UserModel
 	jwtKey  				[]byte
+
+	// Session
+	sessionManager			*scs.SessionManager
 }
 
 
@@ -62,13 +67,20 @@ func main() {
 
 	defer db.Close()
 
+	// Setup session manager
+	sessionManager := scs.New()
+	sessionManager.Store = mysqlstore.New(db)
+	sessionManager.Lifetime = (24 * time.Hour) * 24
+
 	// Initialize app
 	app := &application {
 		errorLog: errorLog,
 		infoLog: infoLog,
 		// user: &models.UserModel{DB: db},
 		// Universifique los modelos en un solo paquete
-		models: models.NewModels(db),
+		user: &models.UserModel{DB: db},
+
+		sessionManager: sessionManager,
 	}
 
 

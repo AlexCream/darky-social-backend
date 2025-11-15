@@ -6,6 +6,13 @@ import (
  //"darky.foxowdv.net/internal/data"
 )
 
+func (app *application) setJSONContentType(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		next.ServeHTTP(w, r)
+	})
+}
+
 func secureHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func (w http.ResponseWriter, r *http.Request) {
 		
@@ -68,7 +75,7 @@ func (app *application) recoverPanic(next http.Handler) http.Handler {
 		defer func () {
 			if err := recover(); err != nil {
 				w.Header().Set("Connection", "Close")
-				app.serverError(w, fmt.Errorf("%s", err))
+				app.serverError(w, fmt.Errorf("%s", err), "Error interno")
 			}
 		}()
 		next.ServeHTTP(w, r)

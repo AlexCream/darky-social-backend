@@ -3,7 +3,6 @@ package main
 import (
 	"net/http"
 
-	"darky.foxowdv.net/internal/data"
 )
 
 
@@ -17,11 +16,11 @@ func (app *application) hello(w http.ResponseWriter, r *http.Request) {
 	//	app.serverError(w, err)
 	//}
 
-	response := data.Response{}
-
-	response.Ok = true;
-	response.Data = "HOLA";
-	response.StatusCode = http.StatusOK
-	app.sendJsonResponse(&response, w)
+//	response := data.Response{}
+//
+//	response.Ok = true;
+//	response.Data = "HOLA";
+//	response.StatusCode = http.StatusOK
+//	app.sendJsonResponse(&response, w)
 }
 

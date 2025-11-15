@@ -4,23 +4,23 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/hex"
+
+	"darky.foxowdv.net/internal/data"
 )
 
 type UserModel struct {
 	DB *sql.DB
 }
 
-func (m *UserModel) InsertRegister(email, password, username string) (int, error) {
+func (m *UserModel) Register(user data.UserRegister) (string, error) {
 
-	stmt := `CALL InsertUser(?, ?, ?, NOW(), ?)`
-
-	token := CreateToken()
+	stmt := `CALL InserUser(?, ?, ?, NOW(), ?)`
 
 	// Insertar usuario
-	var id int
-	err := m.DB.QueryRow(stmt, email, password, username, token).Scan(&id)
+	var id string
+	err := m.DB.QueryRow(stmt, user.Email, user.Password, user.Username).Scan(&id)
 	if err != nil {
-		return 0, err
+		return "0", err
 	}
 
 	// OPCIONAL: Enviar correo de verificación
