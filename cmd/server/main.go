@@ -19,7 +19,8 @@ type application struct {
 	infoLog					*log.Logger
 
 	// Models table date gateway
-	user					*models.UserModel
+	models 					models.Models
+	// user					*models.UserModel
 	jwtKey  				[]byte
 }
 
@@ -34,7 +35,8 @@ func openDB (dsn string) (*sql.DB, error) {
 	if err = db.Ping(); err != nil {
 		return nil, err
 	}
-	 return db, nil
+
+	return db, nil
 }
 
 
@@ -64,8 +66,9 @@ func main() {
 	app := &application {
 		errorLog: errorLog,
 		infoLog: infoLog,
-
-		user: &models.UserModel{DB: db},
+		// user: &models.UserModel{DB: db},
+		// Universifique los modelos en un solo paquete
+		models: models.NewModels(db),
 	}
 
 
@@ -80,5 +83,4 @@ func main() {
 	infoLog.Printf("Starting server on %s", *addr)
 	err = srv.ListenAndServe()
 	errorLog.Fatal(err)
-
 }

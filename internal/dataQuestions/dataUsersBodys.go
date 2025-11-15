@@ -8,23 +8,14 @@ type RegisterUserRequestBody struct {
 	Username	string	`json:"username"`
 }
 
+// TOKEN PARA VALIDAR UNA CUENTA 
+// (TANTO POR CAMBIO DE CONTRASEÑA COMO POR CREADA POR PRIMERA VEZ)
 type VerifyAccountUserRequestBody struct {
 	Token string `json:"token"`
 	Email string `json:"email"`
 }
 
-type DeleterUserRequestBody struct {
-	Email		string	`json:"email"`
-	Password	string	`json:"password"`
-	TokenSesion string `json:"TokenSesion"`
-}
-
-type UpdateUserEmailRequestBody struct {
-	OldEmail string `json:"old_email"`
-	NewEmail string `json:"new_email"`
-	TokenSesion string `json:"TokenSesion"`
-}
-
+// ENDPOINT BODY PARA HACER LA ACTUALIZACION DE UNA CONTRASEÑA
 type UpdateUserPasswordRequestBody struct {
 	OldPassword string `json:"old_password"`
 	NewPassword string `json:"new_password"`

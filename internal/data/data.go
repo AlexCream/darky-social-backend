@@ -7,22 +7,15 @@ import (
 // General
 type Response struct {
 	Ok	 		bool 		`json:"ok"`
-	Data		interface{} `json:"data"`
-	Error 		string 		`json:"error"`
 	StatusCode  int 		`json:"status_code"`
+	Data        interface{} `json:"data,omitempty"`
+	Error       string      `json:"error,omitempty"`
 }
 
 type DataHello struct {
 	API_KEY			string	`json:"API_KEY"`
 	Name string		`json:"name"`
 }
-
-/*
-type DataUser struct {
-	Id				int		`json:"id"`
-	Email string		`json:"email"`
-}
-*/
 
 type Claims struct {	
 	Id		int			`json:"id"`

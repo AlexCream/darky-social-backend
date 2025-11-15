@@ -1,10 +1,7 @@
 package dataBody
 
-type LoginInput struct {
+// BODY DE LA PETICION PARA INICIAR SESION
+type LoginRequestBody struct {
     Email    string `json:"email"`
     Password string `json:"password"`
-}
-
-type RefreshInput struct {
-    RefreshToken string `json:"refresh_token"`
 }

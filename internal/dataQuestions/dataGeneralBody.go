@@ -1,0 +1,8 @@
+package dataBody
+
+// ESTRUCTURA GENERAL PARA OBTENER O CONFIRMAR EL PARAMETRO ME
+// LA IDEA ES QUE DENTRO DEL TOKEN VENGA YA INCLUIDO EL ID DEL
+// USUARIO CON LA SESION DE ESTE TOKEN
+type SesionMeRequestBody struct {
+	TokenSesion string `json:"TokenSesion"`
+}
