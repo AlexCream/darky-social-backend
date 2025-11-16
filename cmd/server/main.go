@@ -49,8 +49,8 @@ func main() {
 	// Define command line flags
 	addr := flag.String("addr", ":3000", "HTTP network address")
 	godotenv.Load("/etc/.env")
-
 	dsn := os.Getenv("DB_DSN")
+	prod := os.Getenv("PROD") == "true"
 	flag.Parse()
 
 
@@ -74,8 +74,7 @@ func main() {
 
 	sessionManager.Cookie.Name = "session"
 	sessionManager.Cookie.HttpOnly = true
-	//NOTE: SET TO TRUE ON PROD
-	sessionManager.Cookie.Secure = false
+	sessionManager.Cookie.Secure = prod
 	sessionManager.Cookie.SameSite = http.SameSiteLaxMode
 	sessionManager.Cookie.Path = "/"
 

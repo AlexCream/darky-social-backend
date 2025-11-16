@@ -7,7 +7,7 @@ RUN apk add --no-cache git
 
 RUN echo 'DB_DSN=darky:CHANGE_ME@tcp(db-host:3306)/darky_dev?parseTime=true' > /etc/.env
 #RUN echo 'MONGO_DSN=darky:CHANGE_ME@tcp(db-host:3306)/darky_dev?parseTime=true' >> /app/.env
-RUN echo 'PRDO=true' >> /app/.env
+RUN echo 'PROD=true' >> /app/.env
 
 
 COPY go.mod go.sum ./
