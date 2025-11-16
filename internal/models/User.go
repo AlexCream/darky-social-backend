@@ -3,7 +3,11 @@ package models
 import (
 	"crypto/rand"
 	"database/sql"
+	"encoding/base64"
 	"encoding/hex"
+	"fmt"
+
+	"golang.org/x/crypto/argon2"
 
 	"darky.foxowdv.net/internal/data"
 )
@@ -14,22 +18,19 @@ type UserModel struct {
 
 func (m *UserModel) Register(user data.UserRegister) (string, error) {
 
-	stmt := `CALL InserUser(?, ?, ?, NOW(), ?)`
-
-	// Insertar usuario
-	var id string
-	err := m.DB.QueryRow(stmt, user.Email, user.Password, user.Username).Scan(&id)
+	hashedPassword, err := hashPassword(user.Password)
 	if err != nil {
 		return "0", err
 	}
 
-	// OPCIONAL: Enviar correo de verificación
-	/*
-		err = email.SendVerificationEmail(email, token, id)
-		if err != nil {
-			return id, err
-		}
-	*/
+	stmt := `CALL InsertUser(?, ?, ?)`
+
+	// Insertar usuario
+	var id string
+	err = m.DB.QueryRow(stmt, user.Email, hashedPassword, user.Username).Scan(&id)
+	if err != nil {
+		return "0", err
+	}
 
 	return id, nil
 }
@@ -92,4 +93,34 @@ func CreateToken() string {
 	bytes := make([]byte, 6)
 	rand.Read(bytes)
 	return hex.EncodeToString(bytes)
+}
+
+// Hash password using Argon2id
+func hashPassword(password string) (string, error) {
+	// Generate a random salt
+	salt := make([]byte, 16)
+	if _, err := rand.Read(salt); err != nil {
+		return "", err
+	}
+
+	// Argon2 parameters
+	const (
+		memory      = 64 * 1024 // 64 MB
+		iterations  = 3
+		parallelism = 2
+		keyLength   = 32
+	)
+
+	// Generate hash
+	hash := argon2.IDKey([]byte(password), salt, iterations, memory, parallelism, keyLength)
+
+	// Encode to base64 for storage
+	b64Salt := base64.RawStdEncoding.EncodeToString(salt)
+	b64Hash := base64.RawStdEncoding.EncodeToString(hash)
+
+	// Format: $argon2id$v=19$m=65536,t=3,p=2$salt$hash
+	encodedHash := fmt.Sprintf("$argon2id$v=%d$m=%d,t=%d,p=%d$%s$%s",
+		argon2.Version, memory, iterations, parallelism, b64Salt, b64Hash)
+
+	return encodedHash, nil
 }
