@@ -1,85 +1,68 @@
 package main
 
 import( 
+	"encoding/json"
 	"net/http"
+
+	"darky.foxowdv.net/internal/data"
 );
 
-func (app *application) LoginUser(w http.ResponseWriter, r *http.Request) {
-//    var input data.LoginInput
- //   var userID
- //   var username: 
+func (app *application) loginUser(w http.ResponseWriter, r *http.Request) {
 
- //   // DECODIFICACION DE LA ENTRADA (PASSWORD Y EMAIL)
- //   if err := app.readJSON(w, r, &input); err != nil {
- //       app.badRequestResponse(w, r, err)
- //       return
- //   }
+	decoder := json.NewDecoder(r.Body)
+	var inData data.UserLogin
+	err := decoder.Decode(&inData)
+	if err != nil {
+		app.serverError(w, err, "Datos de entrada inválidos")
+		return
+	}
 
- //   // VALIDACION DE QUE AMBOS VENGAN CON CONTENIDO
- //   if input.Email == "" || input.Password == "" {
- //       app.errorResponse(w, "Campos obligatorios faltantes", http.StatusBadRequest)
- //       return
- //   }
+	success, id,err := app.user.Login(inData)
+	if err != nil {
+		app.serverError(w, err, "Error interno durante validacion")
+		return
+	}
 
- //   // BUSQUEDA DEL NOMBRE DE USUARIO E ID
- //   
- //   userID, username, err := sesionGetUser()
+	if !success {
+		app.clientError(w, http.StatusBadRequest, "El correo o la contraseña son incorrectos")
+		return
+	}
 
- //   if err != nil{
- //       app.errorResponse(w, "Campos obligatorios faltantes", http.StatusBadRequest)
- //       return
- //   }
+	// Renew token yk type shit
+	err = app.sessionManager.RenewToken(r.Context())
+	if err != nil {
+		app.serverError(w, err, "Error al renovar sesión")
+		return
+	}
 
- //   accessToken, refreshExpiry, err := app.crypto.GenerateAccessToken(userID, username)
- //   if err != nil {
- //       app.serverErrorResponse(w, r, err)
- //       return
- //   }
- //   
- //   refreshToken, refreshExpiry, err := app.crypto.generateRefreshToken(userID, username)
- //   if err != nil {
- //       app.serverErrorResponse(w, r, err)
- //       return
- //   }
- //   
- //   // **CORRECCIÓN CRÍTICA:** Pasar el tiempo de expiración (refreshExpiry) al modelo de Tokens.
- //   // Esto es necesario para la lógica de expiración en la DB.
- //   err = app.models.Tokens.Insert(user.ID, refreshToken, refreshExpiry) 
- //   if err != nil {
- //       app.serverErrorResponse(w, r, err)
- //       return
- //   }
+	app.sessionManager.Put(r.Context(), "authenticatedUserID", id)
 
- //   // ENVIO DE LA RESPUESTA
- //   response := data.Response{
- //       Ok: true,
- //       Data: {
- //           "access_token": accessToken,
- //           "refresh_token": refreshToken,
- //       },
- //       StatusCode: http.StatusOK,
- //   }
- //   app.sendJsonResponse(&response, w)
+	//NOTE: change, dont really need to send anything but yk, just something saying that it was succesful yk
+	response := data.Response{
+		Data: data.Success{
+			Message: "Logeado",
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
 func (app *application) logoutUser(w http.ResponseWriter, r *http.Request) {
-	
+	err := app.sessionManager.Destroy(r.Context())
+	if err != nil {
+		app.serverError(w, err, "Error al cerrar sesión")
+		return
+	}
 
+	response := data.Response{
+		Data: data.Success{
+			Message: "Sesión cerrada exitosamente",
+		},
+	}
+	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
 func (app *application) refreshToken(w http.ResponseWriter, r *http.Request) {
 	
 
 }
-
-//func (app *application) errorResponse(w http.ResponseWriter, errorMsg string) {
-//    // Creamos una instancia de tu estructura de respuesta de datos
-//    response := data.Response{
-//        Ok:          false,
-//        Error:       errorMsg,
-//        StatusCode:  status,
-//    }
-//    
-//    // Usamos tu método existente para enviar la respuesta JSON
-//    app.sendJsonResponse(&response, w)
-//}

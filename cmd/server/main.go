@@ -72,6 +72,13 @@ func main() {
 	sessionManager.Store = mysqlstore.New(db)
 	sessionManager.Lifetime = (24 * time.Hour) * 24
 
+	sessionManager.Cookie.Name = "session"
+	sessionManager.Cookie.HttpOnly = true
+	//NOTE: SET TO TRUE ON PROD
+	sessionManager.Cookie.Secure = false
+	sessionManager.Cookie.SameSite = http.SameSiteLaxMode
+	sessionManager.Cookie.Path = "/"
+
 	// Initialize app
 	app := &application {
 		errorLog: errorLog,

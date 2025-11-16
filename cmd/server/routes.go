@@ -17,7 +17,7 @@ func (app *application) routes() http.Handler {
 	})
 
 	// Dynamic middleware
-	dynamic := alice.New(app.setJSONContentType)
+	dynamic := alice.New(app.sessionManager.LoadAndSave, app.setJSONContentType)
 
 
 	// Routes
@@ -29,7 +29,8 @@ func (app *application) routes() http.Handler {
 	// Manejadores para recursos de usuario
 	router.Handler(http.MethodPost, "/api/auth/register", dynamic.ThenFunc(app.registerUser))
 	//router.Handler(http.MethodPost, "/api/auth/verify-account", dynamic.ThenFunc(app.verifyAccount))
-	//router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
+	router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
+	router.Handler(http.MethodPost, "/api/auth/logout", dynamic.ThenFunc(app.logoutUser))
 	
 	/*	
 	router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
