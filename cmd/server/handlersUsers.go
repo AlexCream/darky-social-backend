@@ -1,55 +1,78 @@
 package main
 
 import (
-	"net/http"
-	"darky.foxowdv.net/internal/data"
 	"encoding/json"
+	"net/http"
+
+	"darky.foxowdv.net/internal/data"
 )
 
 func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
-	decoder := json.NewDecoder(r.Body);
-	var inData data.UserRegister;
-	err := decoder.Decode(&inData);
+	decoder := json.NewDecoder(r.Body)
+	var inData data.UserRegister
+	err := decoder.Decode(&inData)
 	if err != nil {
-        app.serverError(w, err, "Datos de entrada inválidos")
+		app.serverError(w, err, "Datos de entrada inválidos")
 		return
 	}
 
 	// Validation
-	isValid, errMsg := app.validateRegisterData(&inData);
+	isValid, errMsg := app.validateRegisterData(&inData)
 	if !isValid {
-        app.clientError(w, http.StatusBadRequest, errMsg)
+		app.clientError(w, http.StatusBadRequest, errMsg)
 		return
 	}
-    
-    // LÓGICA DE NEGOCIO
-    userID, err := app.user.Register(inData) 
-    if err != nil {
-        app.serverError(w, err, "Error interno durante el registro")
-        return
-    }
 
-    // RESPUESTA EXITOSA (No se puede auxiliar porque varía mucho)
-    response := data.Response{
-		Data: data.Success {
-			Id: userID,
+	exists, err := app.user.CheckUsername(inData.Username)
+	if err != nil {
+		app.serverError(w, err, "Error interno durante validacion")
+		return
+	}
+
+	if exists {
+		app.clientError(w, http.StatusBadRequest, "Nombre de usuario ya en uso")
+		return
+	}
+
+	exists, err = app.user.CheckEmail(inData.Email)
+	if err != nil {
+		app.serverError(w, err, "Error interno durante validacion")
+		return
+	}
+
+	if exists {
+		app.clientError(w, http.StatusBadRequest, "Email en uso")
+		return
+	}
+
+	// LÓGICA DE NEGOCIO
+	userID, err := app.user.Register(inData)
+	if err != nil {
+		app.serverError(w, err, "Error interno durante el registro")
+		return
+	}
+
+	// RESPUESTA EXITOSA (No se puede auxiliar porque varía mucho)
+	response := data.Response{
+		Data: data.Success{
+			Id:      userID,
 			Message: "Usuario resgistrado correctamente",
 		},
-    }
+	}
 
-    app.sendJsonResponse(w, http.StatusCreated, &response)
+	app.sendJsonResponse(w, http.StatusCreated, &response)
 }
 
 //
 //func (app *application) verifyAccount(w http.ResponseWriter, r *http.Request) {
 //    var input data.VerifyAccountUserRequestBody
-//    
+//
 //    // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
 //    if err := app.readJSON(w, r, &input); err != nil {
 //        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
 //        return
 //    }
-//    
+//
 //    // LÓGICA DE NEGOCIO
 //    err := app.user.VerifyAccount(input.Email, input.Token)
 //    if err != nil {
@@ -68,7 +91,7 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 //
 //func (app *application) updateUserEmail(w http.ResponseWriter, r *http.Request) {
 //    var input data.UpdateUserEmailRequestBody
-//    
+//
 //    // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
 //    if err := app.readJSON(w, r, &input); err != nil {
 //        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
@@ -103,7 +126,7 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 //
 //func (app *application) updateUserPassword(w http.ResponseWriter, r *http.Request) {
 //    var input data.UpdateUserPasswordRequestBody
-//    
+//
 //    // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
 //    if err := app.readJSON(w, r, &input); err != nil {
 //        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
@@ -134,7 +157,7 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 //
 //func (app *application) deleteUser(w http.ResponseWriter, r *http.Request) {
 //    var input data.DeleterUserRequestBody
-//    
+//
 //    // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
 //    if err := app.readJSON(w, r, &input); err != nil {
 //        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
@@ -158,7 +181,7 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 //
 //func (app *application) VerifyUpdateUser(w http.ResponseWriter, r *http.Request) {
 //    var input data.VerifyAccountUserRequestBody
-//    
+//
 //    // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
 //    if err := app.readJSON(w, r, &input); err != nil {
 //        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)

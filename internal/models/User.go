@@ -25,13 +25,35 @@ func (m *UserModel) Register(user data.UserRegister) (string, error) {
 
 	// OPCIONAL: Enviar correo de verificación
 	/*
-	err = email.SendVerificationEmail(email, token, id)
-	if err != nil {
-		return id, err
-	}
+		err = email.SendVerificationEmail(email, token, id)
+		if err != nil {
+			return id, err
+		}
 	*/
 
 	return id, nil
+}
+
+func (m *UserModel) CheckUsername(username string) (bool, error) {
+	stmt := `SELECT IsUsernameUsed(?);`
+	var exists bool
+	err := m.DB.QueryRow(stmt, username).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
+}
+
+func (m *UserModel) CheckEmail(email string) (bool, error) {
+	stmt := `SELECT IsEmailUsed(?);`
+	var exists bool
+	err := m.DB.QueryRow(stmt, email).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
+	return exists, nil
 }
 
 func (m *UserModel) VerifyAccount(userID int, token string) error {
