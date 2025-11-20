@@ -60,7 +60,7 @@ func (m *UserModel) Login(user data.UserLogin) (bool, int, error) {
 }
 
 func (m *UserModel) CheckUsername(username string) (bool, error) {
-	stmt := `SELECT IsUsernameUsed(?);`
+	stmt := `CALL IsUsernameUsed(?);`
 	var exists bool
 	err := m.DB.QueryRow(stmt, username).Scan(&exists)
 	if err != nil {
@@ -71,7 +71,7 @@ func (m *UserModel) CheckUsername(username string) (bool, error) {
 }
 
 func (m *UserModel) CheckEmail(email string) (bool, error) {
-	stmt := `SELECT IsEmailUsed(?);`
+	stmt := `CALL IsEmailUsed(?);`
 	var exists bool
 	err := m.DB.QueryRow(stmt, email).Scan(&exists)
 	if err != nil {
