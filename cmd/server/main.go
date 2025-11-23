@@ -73,7 +73,7 @@ func main() {
 	sessionManager.Cookie.Name = "session"
 	sessionManager.Cookie.HttpOnly = true
 	sessionManager.Cookie.Secure = prod
-	sessionManager.Cookie.SameSite = http.SameSiteLaxMode
+	sessionManager.Cookie.SameSite = http.SameSiteNoneMode
 	sessionManager.Cookie.Path = "/"
 
 	// Initialize app
