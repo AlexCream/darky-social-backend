@@ -42,12 +42,13 @@ type FollowRequestBody struct {
 	UserID int `json:"userID"`
 }
 
-type FollowCount struct {
-	FollowCount int `json:"Total"`
+type FollowerListResponse struct {
+	Total int              `json:"total"`
+	Users []FollowUserList `json:"users,omitempty"`
 }
 
 type FollowUserList struct {
-	ID       int    `json:"user_id"`
-	Username string `json:"username"`
-	Picture  string `json:"picture"`
+	ID       int     `json:"user_id"`
+	Username string  `json:"username"`
+	Picture  *string `json:"picture"`
 }

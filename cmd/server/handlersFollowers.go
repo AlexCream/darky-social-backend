@@ -110,8 +110,8 @@ func (app *application) countFollowers(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := data.Response{
-		Data: data.FollowCount{
-			FollowCount: FollowersCount,
+		Data: data.FollowerListResponse{
+			Total: FollowersCount,
 		},
 	}
 
@@ -135,8 +135,8 @@ func (app *application) countFolloweds(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := data.Response{
-		Data: data.FollowCount{
-			FollowCount: FollowersCount,
+		Data: data.FollowerListResponse{
+			Total: FollowersCount,
 		},
 	}
 
@@ -144,9 +144,83 @@ func (app *application) countFolloweds(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) ListFollowers(w http.ResponseWriter, r *http.Request) {
+	params := httprouter.ParamsFromContext(r.Context())
+	idStr := params.ByName("id")
+	userID, err := strconv.Atoi(idStr)
+	if err != nil {
+		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		return
+	}
 
+	// Leer ?page=x
+	pageStr := r.URL.Query().Get("page")
+	page := 0
+	if pageStr != "" {
+		page, _ = strconv.Atoi(pageStr)
+	}
+
+	// 1. Obtener total de followers
+	total, err := app.follower.GetFollowersCount(userID)
+	if err != nil {
+		app.serverError(w, err, "No se pudo obtener el conteo de followers")
+		return
+	}
+
+	// 2. Obtener lista paginada
+	users, err := app.follower.GetFollowersOf(userID, page)
+	if err != nil {
+		app.serverError(w, err, "No se pudo obtener la lista de followers")
+		return
+	}
+
+	// 3. Construir respuesta
+	response := data.Response{
+		Data: data.FollowerListResponse{
+			Total: total,
+			Users: users,
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
 func (app *application) ListFolloweds(w http.ResponseWriter, r *http.Request) {
+	params := httprouter.ParamsFromContext(r.Context())
+	idStr := params.ByName("id")
+	userID, err := strconv.Atoi(idStr)
+	if err != nil {
+		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		return
+	}
 
+	// Leer ?page=x
+	pageStr := r.URL.Query().Get("page")
+	page := 0
+	if pageStr != "" {
+		page, _ = strconv.Atoi(pageStr)
+	}
+
+	// 1. Obtener total de followers
+	total, err := app.follower.GetFollowingCount(userID)
+	if err != nil {
+		app.serverError(w, err, "No se pudo obtener el conteo de followers")
+		return
+	}
+
+	// 2. Obtener lista paginada
+	users, err := app.follower.GetFollowedsOf(userID, page)
+	if err != nil {
+		app.serverError(w, err, "No se pudo obtener la lista de followers")
+		return
+	}
+
+	// 3. Construir respuesta
+	response := data.Response{
+		Data: data.FollowerListResponse{
+			Total: total,
+			Users: users,
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
 }

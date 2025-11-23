@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	_ "darky.foxowdv.net/internal/data"
+	"darky.foxowdv.net/internal/data"
 )
 
 type FollowersModel struct {
@@ -80,7 +80,7 @@ func (m *FollowersModel) GetFollowersCount(userID int) (int, error) {
 }
 
 // obtener una lista con nombre de usuario y foto de perfil de los usuarios seguidos por un usuario
-func (m *FollowersModel) GetFollowedsOf(userID int, page int) ([]FollowUserList, error) {
+func (m *FollowersModel) GetFollowedsOf(userID int, page int) ([]data.FollowUserList, error) {
 	// offset = page * 20
 	rows, err := m.DB.Query("CALL FollowedsOf(?, ?)", userID, page)
 	if err != nil {
@@ -88,10 +88,10 @@ func (m *FollowersModel) GetFollowedsOf(userID int, page int) ([]FollowUserList,
 	}
 	defer rows.Close()
 
-	var followeds []FollowUserList
+	var followeds []data.FollowUserList
 
 	for rows.Next() {
-		var u FollowUserList
+		var u data.FollowUserList
 		if err := rows.Scan(&u.ID, &u.Username, &u.Picture); err != nil {
 			return nil, fmt.Errorf("error escaneando fila: %w", err)
 		}
@@ -107,7 +107,7 @@ func (m *FollowersModel) GetFollowedsOf(userID int, page int) ([]FollowUserList,
 }
 
 // obtener una lista con nombre de usuario y foto de perfil de los usuarios que siguen a un usuario
-func (m *FollowersModel) GetFollowersOf(userID int, page int) ([]FollowUserList, error) {
+func (m *FollowersModel) GetFollowersOf(userID int, page int) ([]data.FollowUserList, error) {
 	// offset = page * 20
 	rows, err := m.DB.Query("CALL FollowersOf(?, ?)", userID, page)
 	if err != nil {
@@ -115,10 +115,10 @@ func (m *FollowersModel) GetFollowersOf(userID int, page int) ([]FollowUserList,
 	}
 	defer rows.Close()
 
-	var followeds []FollowUserList
+	var followeds []data.FollowUserList
 
 	for rows.Next() {
-		var u FollowUserList
+		var u data.FollowUserList
 		if err := rows.Scan(&u.ID, &u.Username, &u.Picture); err != nil {
 			return nil, fmt.Errorf("error escaneando fila: %w", err)
 		}
@@ -131,10 +131,4 @@ func (m *FollowersModel) GetFollowersOf(userID int, page int) ([]FollowUserList,
 	}
 
 	return followeds, nil
-}
-
-type FollowUserList struct {
-	ID       int    `json:"user_id"`
-	Username string `json:"username"`
-	Picture  string `json:"picture"`
 }
