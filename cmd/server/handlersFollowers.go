@@ -1,36 +1,152 @@
 package main
 
 import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"strconv"
+
+	"darky.foxowdv.net/internal/data"
+	"github.com/julienschmidt/httprouter"
+)
+
 //    "encoding/json"
 //    "net/http"
 //    "strconv"
 //
 //    "github.com/julienschmidt/httprouter"
-)
 
-//func (app *application) countFollowers(w http.ResponseWriter, r *http.Request) {
-//    // OBTENCION DEL PARAMETRO DE LA URL
-//    params := httprouter.ParamsFromContext(r.Context())
-//    idStr := params.ByName("id")
-//    // SE CONVIERTE EL PARAMTERO ID A ENTERO
-//    id, err := strconv.Atoi(idStr)
-//    if err != nil {
-//        app.serverError(w, "ID inválido", http.StatusBadRequest)
-//		app.errorResponse(w, err)
-//        return
-//    }
-//    // LLAMADA AL MODELO PARA OBTENER LA CANTIDAD DE SEGUIDORES
-//    count, err := app.models.Followers.CountByUserID(id)
-//    if err != nil {
-//        app.serverError(w, "Error del servidor", http.StatusInternalServerError)
-//		app.errorResponse(w, err)
-//        return
-//    }
-//
-//	response := data.Response{}
-//
-//	response.Ok = true;
-//	response.Data = count;
-//	response.StatusCode = http.StatusOK
-//	app.sendJsonResponse(&response, w)
-//}
+func (app *application) Follow(w http.ResponseWriter, r *http.Request) {
+	followsID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+
+	if followsID == 0 {
+		app.serverError(w, fmt.Errorf("unauthenticated"), "Sesion no iniciada")
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	var inData data.FollowRequestBody
+	err := decoder.Decode(&inData)
+
+	if err != nil {
+		app.serverError(w, err, "Error interno del servidor")
+		return
+	}
+
+	if inData.UserID == 0 {
+		app.serverError(w, errors.New("userID faltante o inválido"), "El cuerpo debe incluir userID")
+		return
+	}
+
+	exito, err := app.follower.InsertFollow(followsID, inData.UserID)
+
+	if !exito {
+		app.serverError(w, err, err.Error())
+		return
+	}
+
+	response := data.Response{
+		Data: data.Success{
+			Message: "Follow exitoso",
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) UnFollow(w http.ResponseWriter, r *http.Request) {
+	followsID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+
+	if followsID == 0 {
+		app.serverError(w, errors.New("unauthenticated"), "Sesión no iniciada")
+		return
+	}
+	// Obtener el ID del usuario a dejar de seguir desde la URL
+	p := httprouter.ParamsFromContext(r.Context())
+	idStr := p.ByName("id")
+
+	followedID, err := strconv.Atoi(idStr)
+	if err != nil {
+		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		return
+	}
+
+	// Ejecutar operación de unfollow
+	exito, err := app.follower.DeleteFollow(followsID, followedID)
+	if err != nil {
+		app.serverError(w, err, "Error interno del servidor")
+		return
+	}
+
+	if !exito {
+		app.serverError(w, errors.New("no existe follow"), "No sigues a ese usuario")
+		return
+	}
+
+	response := data.Response{
+		Data: data.Success{
+			Message: "Unfollow exitoso",
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+
+}
+
+func (app *application) countFollowers(w http.ResponseWriter, r *http.Request) {
+	p := httprouter.ParamsFromContext(r.Context())
+	idStr := p.ByName("id")
+	userID, err := strconv.Atoi(idStr)
+	if err != nil {
+		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		return
+	}
+
+	FollowersCount, err := app.follower.GetFollowersCount(userID)
+
+	if err != nil {
+		app.serverError(w, err, "Error interno del servidor")
+		return
+	}
+
+	response := data.Response{
+		Data: data.FollowCount{
+			FollowCount: FollowersCount,
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) countFolloweds(w http.ResponseWriter, r *http.Request) {
+	p := httprouter.ParamsFromContext(r.Context())
+	idStr := p.ByName("id")
+	userID, err := strconv.Atoi(idStr)
+	if err != nil {
+		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		return
+	}
+
+	FollowersCount, err := app.follower.GetFollowingCount(userID)
+
+	if err != nil {
+		app.serverError(w, err, "Error interno del servidor")
+		return
+	}
+
+	response := data.Response{
+		Data: data.FollowCount{
+			FollowCount: FollowersCount,
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) ListFollowers(w http.ResponseWriter, r *http.Request) {
+
+}
+
+func (app *application) ListFolloweds(w http.ResponseWriter, r *http.Request) {
+
+}

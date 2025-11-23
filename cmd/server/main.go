@@ -7,10 +7,11 @@ import (
 	"net/http"
 	"os"
 	"time"
-	"github.com/joho/godotenv"
-	_ "github.com/go-sql-driver/mysql"
+
 	"github.com/alexedwards/scs/mysqlstore"
 	"github.com/alexedwards/scs/v2"
+	_ "github.com/go-sql-driver/mysql"
+	"github.com/joho/godotenv"
 
 	"darky.foxowdv.net/internal/models"
 )
@@ -18,20 +19,20 @@ import (
 // Global application dependencies
 type application struct {
 	// Logging
-	errorLog				*log.Logger
-	infoLog					*log.Logger
+	errorLog *log.Logger
+	infoLog  *log.Logger
 
 	// Models table date gateway
-	user					*models.UserModel
-	jwtKey  				[]byte
+	user     *models.UserModel
+	follower *models.FollowersModel
+	jwtKey   []byte
 
 	// Session
-	sessionManager			*scs.SessionManager
+	sessionManager *scs.SessionManager
 }
 
-
 // Openning database connection pool
-func openDB (dsn string) (*sql.DB, error) {
+func openDB(dsn string) (*sql.DB, error) {
 	db, err := sql.Open("mysql", dsn)
 	if err != nil {
 		return nil, err
@@ -44,7 +45,6 @@ func openDB (dsn string) (*sql.DB, error) {
 	return db, nil
 }
 
-
 func main() {
 	// Define command line flags
 	addr := flag.String("addr", ":3000", "HTTP network address")
@@ -53,11 +53,9 @@ func main() {
 	prod := os.Getenv("PROD") == "true"
 	flag.Parse()
 
-
 	// Logs
 	infoLog := log.New(os.Stdout, "INFO\t", log.Ldate|log.Ltime)
 	errorLog := log.New(os.Stdout, "ERROR\t", log.Ldate|log.Ltime|log.Lshortfile)
-
 
 	// Initialize database
 	db, err := openDB(dsn)
@@ -79,22 +77,22 @@ func main() {
 	sessionManager.Cookie.Path = "/"
 
 	// Initialize app
-	app := &application {
+	app := &application{
 		errorLog: errorLog,
-		infoLog: infoLog,
+		infoLog:  infoLog,
 		// user: &models.UserModel{DB: db},
 		// Universifique los modelos en un solo paquete
-		user: &models.UserModel{DB: db},
+		user:     &models.UserModel{DB: db},
+		follower: &models.FollowersModel{DB: db},
 
 		sessionManager: sessionManager,
 	}
 
-
 	// Initialize server
 	srv := &http.Server{
-		Addr: *addr,
+		Addr:     *addr,
 		ErrorLog: errorLog,
-		Handler: app.routes(),
+		Handler:  app.routes(),
 	}
 
 	// Start server

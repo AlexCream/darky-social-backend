@@ -1,19 +1,17 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
 	"runtime/debug"
-	"encoding/json"
-	"time"
-	"github.com/golang-jwt/jwt/v5"
 	"strings"
-	
+	"time"
+
+	"github.com/golang-jwt/jwt/v5"
 
 	"darky.foxowdv.net/internal/data"
-
 )
-
 
 func (app *application) clientError(w http.ResponseWriter, status int, message string) {
 
@@ -23,7 +21,6 @@ func (app *application) clientError(w http.ResponseWriter, status int, message s
 
 	app.sendJsonResponse(w, status, response)
 }
-
 
 func (app *application) serverError(w http.ResponseWriter, err error, message string) {
 	trace := fmt.Sprintf("%s\n%s", err.Error(), debug.Stack())
@@ -40,7 +37,7 @@ func (app *application) generateJWT(id int, user string) (string, error) {
 	expirationTime := time.Now().Add((24 * 7) * time.Hour)
 	claims := &data.Claims{
 		User: user,
-		Id: id,
+		Id:   id,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(expirationTime),
 		},
@@ -51,7 +48,7 @@ func (app *application) generateJWT(id int, user string) (string, error) {
 	return token.SignedString(app.jwtKey)
 }
 
-func (app * application) validateToken(token string, w http.ResponseWriter) (*data.Claims, error) {
+func (app *application) validateToken(token string, w http.ResponseWriter) (*data.Claims, error) {
 	reqToken := strings.Split(token, " ")[1]
 	claims := &data.Claims{}
 
@@ -76,13 +73,11 @@ func (app * application) validateToken(token string, w http.ResponseWriter) (*da
 	return claims, nil
 }
 
-
 func (app *application) notFound(w http.ResponseWriter) {
 	app.clientError(w, http.StatusNotFound, "No encontrado")
 }
 
-
-func (app * application) sendJsonResponse(w http.ResponseWriter, statusCode int, response *data.Response) {
+func (app *application) sendJsonResponse(w http.ResponseWriter, statusCode int, response *data.Response) {
 	jsonData, err := json.Marshal(&response)
 	if err != nil {
 		w.WriteHeader(http.StatusInternalServerError)
@@ -94,5 +89,3 @@ func (app * application) sendJsonResponse(w http.ResponseWriter, statusCode int,
 	w.WriteHeader(statusCode)
 	w.Write(jsonData)
 }
-
-

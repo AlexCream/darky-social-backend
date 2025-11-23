@@ -1,11 +1,11 @@
 package main
 
-import( 
+import (
 	"encoding/json"
 	"net/http"
 
 	"darky.foxowdv.net/internal/data"
-);
+)
 
 func (app *application) loginUser(w http.ResponseWriter, r *http.Request) {
 
@@ -17,7 +17,7 @@ func (app *application) loginUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	success, id,err := app.user.Login(inData)
+	success, id, err := app.user.Login(inData)
 	if err != nil {
 		app.serverError(w, err, "Error interno durante validacion")
 		return
@@ -63,6 +63,5 @@ func (app *application) logoutUser(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) refreshToken(w http.ResponseWriter, r *http.Request) {
-	
 
 }

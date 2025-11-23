@@ -1,8 +1,8 @@
 package dataBody
 
 type NewTagRequestBody struct {
-	TagName String `json:"name"`
-	Description String `json:"description"`
-	IconImage File `json:"icon"`
+	TagName     string `json:"name"`
+	Description string `json:"description"`
+	//IconImage   file   `json:"icon"`
 	TokenSesion string `json:"TokenSesion"`
 }

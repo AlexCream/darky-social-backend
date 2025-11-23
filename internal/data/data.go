@@ -2,40 +2,52 @@ package data
 
 import (
 	"github.com/golang-jwt/jwt/v5"
-)	
+)
 
 // General
 type Response struct {
-	Data        interface{} `json:"data,omitempty"`
-	Error       string      `json:"error,omitempty"`
+	Data  interface{} `json:"data,omitempty"`
+	Error string      `json:"error,omitempty"`
 }
 
 type Success struct {
-	Id			string 	`json:"id"`
-	Message		string 	`json:"message"`
+	Id      string `json:"id,omitempty"`
+	Message string `json:"message"`
 }
-
-
 
 type DataHello struct {
-	API_KEY			string	`json:"API_KEY"`
-	Name string		`json:"name"`
+	API_KEY string `json:"API_KEY"`
+	Name    string `json:"name"`
 }
 
-type Claims struct {	
-	Id		int			`json:"id"`
-	User 	string 		`json:"user"`
+type Claims struct {
+	Id   int    `json:"id"`
+	User string `json:"user"`
 	jwt.RegisteredClaims
 }
 
 type UserRegister struct {
-	Username string		`json:"username"`
-	Email string		`json:"email"`
-	Password string		`json:"password"`
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
 type UserLogin struct {
-	Email string		`json:"email"`
-	Password string		`json:"password"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
+// estructrura de devolucion para los seguidores
+type FollowRequestBody struct {
+	UserID int `json:"userID"`
+}
+
+type FollowCount struct {
+	FollowCount int `json:"Total"`
+}
+
+type FollowUserList struct {
+	ID       int    `json:"user_id"`
+	Username string `json:"username"`
+	Picture  string `json:"picture"`
+}

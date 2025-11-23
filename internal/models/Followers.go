@@ -1,90 +1,140 @@
 package models
 
-import "database/sql"
+import (
+	"database/sql"
+	"fmt"
+
+	_ "darky.foxowdv.net/internal/data"
+)
 
 type FollowersModel struct {
 	DB *sql.DB
 }
 
-// Insertar follow
-func (m *FollowersModel) InsertFollow(followsID int, followedID int) error {
-	stmt := `CALL InsertFollow(?, ?)`
-	_, err := m.DB.Exec(stmt, followsID, followedID)
-	return err
+// Seguir a un usuario follow
+func (m *FollowersModel) InsertFollow(followsID int, followedID int) (bool, error) {
+	var success bool
+
+	err := m.DB.QueryRow(
+		"CALL UserFollow(?, ?)",
+		followsID, followedID,
+	).Scan(&success)
+
+	if err != nil {
+		return false, err
+	}
+
+	if !success {
+		return success, fmt.Errorf("not posible to follow that user")
+	}
+
+	return success, nil
 }
 
-// Eliminar follow
-func (m *FollowersModel) DeleteFollow(followsID int, followedID int) error {
-	stmt := `CALL DeleteFollow(?, ?)`
-	_, err := m.DB.Exec(stmt, followsID, followedID)
-	return err
+// Dejar de seguir a un usuario
+func (m *FollowersModel) DeleteFollow(followsID int, followedID int) (bool, error) {
+	var success bool
+
+	err := m.DB.QueryRow(
+		"CALL UserUnFollow(?, ?)",
+		followsID, followedID,
+	).Scan(&success)
+
+	if err != nil {
+		return false, err
+	}
+
+	return success, nil
 }
 
-// Obtener número de followers
-func (m *FollowersModel) GetFollowedsCount(userID int) (int, error) {
-	stmt := `SELECT GetFollowedsCount(?)`
+// Obtener número de usuarios que un usuario sigue
+func (m *FollowersModel) GetFollowingCount(userID int) (int, error) {
 	var count int
 
-	err := m.DB.QueryRow(stmt, userID).Scan(&count)
+	err := m.DB.QueryRow(
+		"SELECT GetFollowingCount(?)",
+		userID,
+	).Scan(&count)
+
 	if err != nil {
 		return 0, err
 	}
+
 	return count, nil
 }
 
-// Obtener número de followers
+// Obtener número de usuarios que siguen a un usuario
 func (m *FollowersModel) GetFollowersCount(userID int) (int, error) {
-	stmt := `SELECT GetFollowersCount(?)`
 	var count int
 
-	err := m.DB.QueryRow(stmt, userID).Scan(&count)
+	err := m.DB.QueryRow(
+		"SELECT GetFollowersCount(?)",
+		userID,
+	).Scan(&count)
+
 	if err != nil {
 		return 0, err
 	}
+
 	return count, nil
 }
 
-// Obtener IDs de seguidores
-func (m *FollowersModel) GetFollowers(userID, offset int) ([]int, error) {
-	stmt := `CALL GetFollowers(?, ?)`
-
-	rows, err := m.DB.Query(stmt, userID, offset)
+// obtener una lista con nombre de usuario y foto de perfil de los usuarios seguidos por un usuario
+func (m *FollowersModel) GetFollowedsOf(userID int, page int) ([]FollowUserList, error) {
+	// offset = page * 20
+	rows, err := m.DB.Query("CALL FollowedsOf(?, ?)", userID, page)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	followers := []int{}
+	var followeds []FollowUserList
 
 	for rows.Next() {
-		var followerID int
-		if err := rows.Scan(&followerID); err != nil {
-			return nil, err
+		var u FollowUserList
+		if err := rows.Scan(&u.ID, &u.Username, &u.Picture); err != nil {
+			return nil, fmt.Errorf("error escaneando fila: %w", err)
 		}
-		followers = append(followers, followerID)
+		followeds = append(followeds, u)
 	}
 
-	return followers, nil
+	// revisa errores de iteración
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterando filas: %w", err)
+	}
+
+	return followeds, nil
 }
 
-func (m *FollowersModel) GetFolloweds(userID, offset int) ([]int, error) {
-	stmt := `CALL GetFolloweds(?, ?)`
-
-	rows, err := m.DB.Query(stmt, userID, offset)
+// obtener una lista con nombre de usuario y foto de perfil de los usuarios que siguen a un usuario
+func (m *FollowersModel) GetFollowersOf(userID int, page int) ([]FollowUserList, error) {
+	// offset = page * 20
+	rows, err := m.DB.Query("CALL FollowersOf(?, ?)", userID, page)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	followers := []int{}
+	var followeds []FollowUserList
 
 	for rows.Next() {
-		var followerID int
-		if err := rows.Scan(&followerID); err != nil {
-			return nil, err
+		var u FollowUserList
+		if err := rows.Scan(&u.ID, &u.Username, &u.Picture); err != nil {
+			return nil, fmt.Errorf("error escaneando fila: %w", err)
 		}
-		followers = append(followers, followerID)
+		followeds = append(followeds, u)
 	}
 
-	return followers, nil
+	// revisa errores de iteración
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterando filas: %w", err)
+	}
+
+	return followeds, nil
+}
+
+type FollowUserList struct {
+	ID       int    `json:"user_id"`
+	Username string `json:"username"`
+	Picture  string `json:"picture"`
 }
