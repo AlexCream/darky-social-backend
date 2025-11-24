@@ -7,8 +7,9 @@ RUN apk add --no-cache git
 
 COPY . .
 
-RUN echo 'DB_DSN=darky:CHANGE_ME@tcp(db-host:3306)/darky?parseTime=true' > /etc/.env
+RUN echo 'DB_DSN=darky:CHANGE_ME@tcp(db-host:3306)/darky_dev?parseTime=true' > /etc/.env
 #RUN echo 'MONGO_DSN=darky:CHANGE_ME@tcp(db-host:3306)/darky?parseTime=true' >> /etc/.env
+RUN echo 'PROD=true' >> /etc/.env
 
 RUN go env -w GOFLAGS=-buildvcs=false
 RUN go build -o server ./cmd/server
