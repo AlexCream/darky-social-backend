@@ -3,25 +3,39 @@ package models
 import "database/sql"
 
 type TagsModel struct {
-    DB *sql.DB
+	DB *sql.DB
 }
 
-//func (m *FollowersModel) Insert(tagName, description, savePath String) ( int, error) {
-	// EN PROCESO
-//}
+func (m *TagsModel) Insert(tagName string) (int, error) {
+	stmt := `SELECT GetOrCreateTag(?)`
+	var TagId int
+	err := m.DB.QueryRow(stmt, tagName).Scan(&TagId)
+	if err != nil {
+		return 0, err
+	}
+	return TagId, nil
+}
+
 //
-//func (m *FollowersModel) Delete(TagId int) error {
+//func (m *TagsModel) Delete(TagId int) error {
 //	// EN PROCESO
 //}
 //
-//func (m *FollowersModel) GetById(TagId int) error {
+func (m *TagsModel) GetIDByName(tagName string) (int, error) {
+	stmt := `CALL GetOrCreateTag(?)`
+	var TagId int
+	err := m.DB.QueryRow(stmt, tagName).Scan(&TagId)
+	if err != nil {
+		return 0, err
+	}
+	return TagId, nil
+}
+
+//
+//func (m *TagsModel) GetByOffset(name String, offset int) error {
 //	// EN PROCESO
 //}
 //
-//func (m *FollowersModel) GetByOffset(name String, offset int) error {
-//	// EN PROCESO
-//}
-//
-//func (m *FollowersModel) UpdateDescription(TagId int, description String) error {
+//func (m *TagsModel) UpdateDescription(TagId int, description String) error {
 //	// EN PROCESO
 //}

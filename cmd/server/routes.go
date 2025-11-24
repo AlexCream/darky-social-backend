@@ -30,29 +30,25 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
 	router.Handler(http.MethodPost, "/api/auth/logout", dynamic.ThenFunc(app.logoutUser))
 
-	/*
-		router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
-		router.Handler(http.MethodPost, "/api/users/me/verify-changes", dynamic.ThenFunc(app.VerifyUpdateUser))
-		router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
-	*/
-
 	// Manejadores para los recursos del perfil
-	/*
-		router.Handler(http.MethodPatch, "/api/users/me/profile/username", dynamic.ThenFunc(app.updateUserUsername))
-		router.Handler(http.MethodPatch, "/api/users/me/profile/photo", dynamic.ThenFunc(app.updateUserPhoto))
-		router.Handler(http.MethodPatch, "/api/users/me/profile/description", dynamic.ThenFunc(app.updateUserDescription))
-		router.Handler(http.MethodPatch, "/api/users/me/profile/privacy", dynamic.ThenFunc(app.updateUserPrivacy))
-		router.Handler(http.MethodGet, "/api/users/search", dynamic.ThenFunc(app.searchUsers))
-		router.Handler(http.MethodGet, "/api/users/:id/profile", dynamic.ThenFunc(app.getUserProfile))
-	*/
+	router.Handler(http.MethodPatch, "/api/me/profile/username", dynamic.ThenFunc(app.updateUserUsername))
+	//router.Handler(http.MethodPatch, "/api/me/profile/photo", dynamic.ThenFunc(app.updateUserPhoto))
+	router.Handler(http.MethodPatch, "/api/me/profile/description", dynamic.ThenFunc(app.updateUserDescription))
+	router.Handler(http.MethodPatch, "/api/me/profile/privacy", dynamic.ThenFunc(app.updateUserPrivacy))
+	router.Handler(http.MethodPatch, "/api/me/profile/fullname", dynamic.ThenFunc(app.updateUserFullname))
+	router.Handler(http.MethodPatch, "/api/me/profile/modeview", dynamic.ThenFunc(app.updateUserModeview))
+	router.Handler(http.MethodPatch, "/api/me/profile/notifications", dynamic.ThenFunc(app.updateUserNotifications))
+
+	router.Handler(http.MethodGet, "/api/users/search", dynamic.ThenFunc(app.searchUsers))
+	router.Handler(http.MethodGet, "/api/users/profile/:id", dynamic.ThenFunc(app.getUserProfile))
 
 	// Manejadores para los recursos de seguidores
-	router.Handler(http.MethodPost, "/api/users/me/follow/", dynamic.ThenFunc(app.Follow))
-	router.Handler(http.MethodDelete, "/api/users/me/follow/:id", dynamic.ThenFunc(app.UnFollow))
-	router.Handler(http.MethodGet, "/api/users/:id/followers/count", dynamic.ThenFunc(app.countFollowers))
-	router.Handler(http.MethodGet, "/api/users/:id/followeds/count", dynamic.ThenFunc(app.countFolloweds))
-	router.Handler(http.MethodGet, "/api/users/:id/following", dynamic.ThenFunc(app.ListFollowers))
-	router.Handler(http.MethodGet, "/api/users/:id/followeds", dynamic.ThenFunc(app.ListFolloweds))
+	router.Handler(http.MethodPost, "/api/me/follow/", dynamic.ThenFunc(app.Follow))
+	router.Handler(http.MethodDelete, "/api/me/follow/:id", dynamic.ThenFunc(app.UnFollow))
+	router.Handler(http.MethodGet, "/api/users/followers/:id/count", dynamic.ThenFunc(app.countFollowers))
+	router.Handler(http.MethodGet, "/api/users/followeds/:id/count", dynamic.ThenFunc(app.countFolloweds))
+	router.Handler(http.MethodGet, "/api/users/following/:id", dynamic.ThenFunc(app.ListFollowers))
+	router.Handler(http.MethodGet, "/api/users/followeds/:id", dynamic.ThenFunc(app.ListFolloweds))
 
 	// Manejadores para la creacion de blogs
 	/*
@@ -79,14 +75,10 @@ func (app *application) routes() http.Handler {
 	*/
 
 	// Manejadores para los tags
-	/*
-		router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))
-		router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
-		router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
-		router.Handler(http.MethodPatch, "/api/admin/tags/:id/description", dynamic.ThenFunc(app.updateTagDescription))
-		router.Handler(http.MethodPatch, "/api/admin/tags/:id/icon", dynamic.ThenFunc(app.updateTagIcon))
-		router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
-	*/
+	router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))
+	router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
+	//router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
+	//router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
 
 	// Manejadores para los reportes
 	/*
@@ -106,6 +98,12 @@ func (app *application) routes() http.Handler {
 		router.Handler(http.MethodGet, "/api/user/me/notifications", dynamic.ThenFunc(app.listNotifications))
 		router.Handler(http.MethodPatch, "/api/user/me/notifications/:id/read", dynamic.ThenFunc(app.markNotificationAsRead))
 		router.Handler(http.MethodPatch, "/api/user/me/notifications/read", dynamic.ThenFunc(app.markAllNotificationsAsRead))
+	*/
+
+	/*
+		router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
+		router.Handler(http.MethodPost, "/api/users/me/verify-changes", dynamic.ThenFunc(app.VerifyUpdateUser))
+		router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
 	*/
 
 	standard := alice.New(app.recoverPanic, app.logRequest, secureHeaders)

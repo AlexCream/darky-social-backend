@@ -25,6 +25,8 @@ type application struct {
 	// Models table date gateway
 	user     *models.UserModel
 	follower *models.FollowersModel
+	tags     *models.TagsModel
+	profile  *models.ProfileModel
 	jwtKey   []byte
 
 	// Session
@@ -84,6 +86,8 @@ func main() {
 		// Universifique los modelos en un solo paquete
 		user:     &models.UserModel{DB: db},
 		follower: &models.FollowersModel{DB: db},
+		tags:     &models.TagsModel{DB: db},
+		profile:  &models.ProfileModel{DB: db},
 
 		sessionManager: sessionManager,
 	}
