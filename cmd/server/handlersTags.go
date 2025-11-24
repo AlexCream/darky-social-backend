@@ -127,7 +127,7 @@ func isAdmin(app *application, userID int) error {
 		return fmt.Errorf("sesion no iniciada")
 	}
 
-	/*admin, err := app.user.GetAdminStatus(userID)
+	admin, err := app.user.GetAdminStatus(userID)
 
 	if err != nil {
 		return err
@@ -136,7 +136,6 @@ func isAdmin(app *application, userID int) error {
 	if !admin {
 		return fmt.Errorf("funcion no autorizada para el usuario")
 	}
-	*/
 
 	return nil
 }
