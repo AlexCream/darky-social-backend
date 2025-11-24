@@ -30,6 +30,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
 	router.Handler(http.MethodPost, "/api/auth/logout", dynamic.ThenFunc(app.logoutUser))
 
+	router.Handler(http.MethodGet, "/api/auth/check", dynamic.ThenFunc(app.checkSession))
 	/*
 		router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
 		router.Handler(http.MethodPost, "/api/users/me/verify-changes", dynamic.ThenFunc(app.VerifyUpdateUser))
