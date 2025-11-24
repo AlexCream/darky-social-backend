@@ -65,7 +65,7 @@ func (app *application) logoutUser(w http.ResponseWriter, r *http.Request) {
 
 func (app *application) checkSession(w http.ResponseWriter, r *http.Request) {
 	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
-    if userID == "" {
+    if userID == 0 {
         http.Error(w, "Unauthorized", http.StatusUnauthorized)
         return
     }
