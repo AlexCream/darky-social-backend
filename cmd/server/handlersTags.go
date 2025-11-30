@@ -8,10 +8,8 @@ import (
 	"strings"
 
 	"darky.foxowdv.net/internal/data"
+	"github.com/julienschmidt/httprouter"
 )
-
-//	"net/http"
-//	"darky.foxowdv.net/internal/data"
 
 func (app *application) createTag(w http.ResponseWriter, r *http.Request) {
 	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
@@ -106,19 +104,126 @@ func (app *application) listTags(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *application) getTag(w http.ResponseWriter, r *http.Request) {
+	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	err := isAdmin(app, userID)
+	if err != nil {
+		app.serverError(w, err, err.Error())
+		return
+	}
 
+	p := httprouter.ParamsFromContext(r.Context())
+	id, err := strconv.Atoi(p.ByName("id"))
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor")
+		return
+	}
+
+	if id == 0 {
+		app.clientError(w, http.StatusBadRequest, "identificador de tag incorrecto")
+		return
+	}
+
+	// Funcionalidad no implementada en el modelo todavía
+	app.clientError(w, http.StatusNotImplemented, "Funcionalidad no implementada")
 }
 
 func (app *application) updateTagDescription(w http.ResponseWriter, r *http.Request) {
+	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	err := isAdmin(app, userID)
+	if err != nil {
+		app.serverError(w, err, err.Error())
+		return
+	}
 
+	p := httprouter.ParamsFromContext(r.Context())
+	id, err := strconv.Atoi(p.ByName("id"))
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor")
+		return
+	}
+
+	if id == 0 {
+		app.clientError(w, http.StatusBadRequest, "identificador de tag incorrecto")
+		return
+	}
+
+	// Leer body (esperando { "description": "..." })
+	decoder := json.NewDecoder(r.Body)
+	var inData struct {
+		Description string `json:"description"`
+	}
+	err = decoder.Decode(&inData)
+	if err != nil {
+		app.serverError(w, err, "Formato de datos no corrrecto")
+		return
+	}
+
+	// Funcionalidad no implementada en el modelo todavía
+	app.clientError(w, http.StatusNotImplemented, "Funcionalidad no implementada")
 }
 
-func (app *application) updateTagIcon(w http.ResponseWriter, r *http.Request) {
+/*
+	func (app *application) updateTagIcon(w http.ResponseWriter, r *http.Request) {
+		userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+		err := isAdmin(app, userID)
+		if err != nil {
+			app.serverError(w, err, err.Error())
+			return
+		}
 
-}
+		p := httprouter.ParamsFromContext(r.Context())
+		id, err := strconv.Atoi(p.ByName("id"))
 
+		if err != nil {
+			app.serverError(w, err, "error interno del servidor")
+			return
+		}
+
+		if id == 0 {
+			app.clientError(w, http.StatusBadRequest, "identificador de tag incorrecto")
+			return
+		}
+
+		// Leer body (esperando { "icon": "..." })
+		decoder := json.NewDecoder(r.Body)
+		var inData struct {
+			Icon string `json:"icon"`
+		}
+		err = decoder.Decode(&inData)
+		if err != nil {
+			app.serverError(w, err, "Formato de datos no corrrecto")
+			return
+		}
+
+		// Funcionalidad no implementada en el modelo todavía
+		app.clientError(w, http.StatusNotImplemented, "Funcionalidad no implementada")
+	}
+*/
 func (app *application) deleteTag(w http.ResponseWriter, r *http.Request) {
+	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	err := isAdmin(app, userID)
+	if err != nil {
+		app.serverError(w, err, err.Error())
+		return
+	}
 
+	p := httprouter.ParamsFromContext(r.Context())
+	id, err := strconv.Atoi(p.ByName("id"))
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor")
+		return
+	}
+
+	if id == 0 {
+		app.clientError(w, http.StatusBadRequest, "identificador de tag incorrecto")
+		return
+	}
+
+	// Funcionalidad no implementada en el modelo todavía
+	app.clientError(w, http.StatusNotImplemented, "Funcionalidad no implementada")
 }
 
 func isAdmin(app *application, userID int) error {
@@ -139,12 +244,3 @@ func isAdmin(app *application, userID int) error {
 
 	return nil
 }
-
-/*
-	router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))
-	router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
-	router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
-	router.Handler(http.MethodPatch, "/api/admin/tags/:id/description", dynamic.ThenFunc(app.updateTagDescription))
-	router.Handler(http.MethodPatch, "/api/admin/tags/:id/icon", dynamic.ThenFunc(app.updateTagIcon))
-	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
-*/

@@ -32,7 +32,7 @@ func (app *application) routes() http.Handler {
 
 	// Manejadores para los recursos del perfil
 	router.Handler(http.MethodPatch, "/api/me/profile/username", dynamic.ThenFunc(app.updateUserUsername))
-	//router.Handler(http.MethodPatch, "/api/me/profile/photo", dynamic.ThenFunc(app.updateUserPhoto))
+	router.Handler(http.MethodPatch, "/api/me/profile/photo", dynamic.ThenFunc(app.updateUserPhoto))
 	router.Handler(http.MethodPatch, "/api/me/profile/description", dynamic.ThenFunc(app.updateUserDescription))
 	router.Handler(http.MethodPatch, "/api/me/profile/privacy", dynamic.ThenFunc(app.updateUserPrivacy))
 	router.Handler(http.MethodPatch, "/api/me/profile/fullname", dynamic.ThenFunc(app.updateUserFullname))
@@ -77,8 +77,9 @@ func (app *application) routes() http.Handler {
 	// Manejadores para los tags
 	router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))
 	router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
-	//router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
-	//router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
+	router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
+	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
+	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
 
 	// Manejadores para los reportes
 	/*
