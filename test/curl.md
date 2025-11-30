@@ -11,3 +11,6 @@ curl -v -k -H "Content-Type: application/json" https://db-host/api/auth/login -X
 curl -v -k -H "Content-Type: application/json" http://127.0.0.1:50604/api/auth/logout -X POST
 
 
+/api/auth/check
+curl -v -k -H "Content-Type: application/json" https://docnow.com.mx/api/auth/check -X GET
+
