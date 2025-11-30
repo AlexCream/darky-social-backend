@@ -52,3 +52,22 @@ type FollowUserList struct {
 	Username string  `json:"username"`
 	Picture  *string `json:"picture"`
 }
+
+// estructuras para los tags
+type TagRequestBody struct {
+	TagName string `json:"tagName"`
+}
+
+// estructuras par alos users
+type UserPatchRequestBody struct {
+	Username    string `json:"username,omitempty"`
+	Description string `json:"description,omitempty"`
+	Fullname    string `json:"fullname,omitempty"`
+}
+
+type Profile struct {
+	Username       string  `json:"username"`
+	ProfilePicture *string `json:"profilepicture"`
+	FullName       *string `json:"fullname"`
+	Biography      *string `json:"biography"`
+}

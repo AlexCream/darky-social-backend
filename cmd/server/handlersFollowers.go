@@ -2,8 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"errors"
-	"fmt"
 	"net/http"
 	"strconv"
 
@@ -21,27 +19,34 @@ func (app *application) Follow(w http.ResponseWriter, r *http.Request) {
 	followsID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
 
 	if followsID == 0 {
-		app.serverError(w, fmt.Errorf("unauthenticated"), "Sesion no iniciada")
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
 	}
 
 	decoder := json.NewDecoder(r.Body)
 	var inData data.FollowRequestBody
-	err := decoder.Decode(&inData)
-
-	if err != nil {
-		app.serverError(w, err, "Error interno del servidor")
+	if err := decoder.Decode(&inData); err != nil {
+		app.clientError(w, http.StatusBadRequest, "Cuerpo JSON inválido")
 		return
 	}
 
 	if inData.UserID == 0 {
-		app.serverError(w, errors.New("userID faltante o inválido"), "El cuerpo debe incluir userID")
+		app.clientError(w, http.StatusBadRequest, "El cuerpo debe incluir userID")
+		return
+	}
+
+	if inData.UserID == followsID {
+		app.clientError(w, http.StatusBadRequest, "No puedes seguirte a ti mismo")
 		return
 	}
 
 	exito, err := app.follower.InsertFollow(followsID, inData.UserID)
-
+	if err != nil {
+		app.serverError(w, err, "Error interno del servidor")
+		return
+	}
 	if !exito {
-		app.serverError(w, err, err.Error())
+		app.clientError(w, http.StatusConflict, "Operación de follow no realizada")
 		return
 	}
 
@@ -58,16 +63,17 @@ func (app *application) UnFollow(w http.ResponseWriter, r *http.Request) {
 	followsID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
 
 	if followsID == 0 {
-		app.serverError(w, errors.New("unauthenticated"), "Sesión no iniciada")
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
 		return
 	}
+
 	// Obtener el ID del usuario a dejar de seguir desde la URL
 	p := httprouter.ParamsFromContext(r.Context())
 	idStr := p.ByName("id")
 
 	followedID, err := strconv.Atoi(idStr)
 	if err != nil {
-		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
 		return
 	}
 
@@ -79,7 +85,7 @@ func (app *application) UnFollow(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !exito {
-		app.serverError(w, errors.New("no existe follow"), "No sigues a ese usuario")
+		app.clientError(w, http.StatusNotFound, "No sigues a ese usuario")
 		return
 	}
 
@@ -98,12 +104,11 @@ func (app *application) countFollowers(w http.ResponseWriter, r *http.Request) {
 	idStr := p.ByName("id")
 	userID, err := strconv.Atoi(idStr)
 	if err != nil {
-		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
 		return
 	}
 
-	FollowersCount, err := app.follower.GetFollowersCount(userID)
-
+	followersCount, err := app.follower.GetFollowersCount(userID)
 	if err != nil {
 		app.serverError(w, err, "Error interno del servidor")
 		return
@@ -111,7 +116,7 @@ func (app *application) countFollowers(w http.ResponseWriter, r *http.Request) {
 
 	response := data.Response{
 		Data: data.FollowerListResponse{
-			Total: FollowersCount,
+			Total: followersCount,
 		},
 	}
 
@@ -123,12 +128,11 @@ func (app *application) countFolloweds(w http.ResponseWriter, r *http.Request) {
 	idStr := p.ByName("id")
 	userID, err := strconv.Atoi(idStr)
 	if err != nil {
-		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
 		return
 	}
 
-	FollowersCount, err := app.follower.GetFollowingCount(userID)
-
+	followersCount, err := app.follower.GetFollowingCount(userID)
 	if err != nil {
 		app.serverError(w, err, "Error interno del servidor")
 		return
@@ -136,7 +140,7 @@ func (app *application) countFolloweds(w http.ResponseWriter, r *http.Request) {
 
 	response := data.Response{
 		Data: data.FollowerListResponse{
-			Total: FollowersCount,
+			Total: followersCount,
 		},
 	}
 
@@ -148,7 +152,7 @@ func (app *application) ListFollowers(w http.ResponseWriter, r *http.Request) {
 	idStr := params.ByName("id")
 	userID, err := strconv.Atoi(idStr)
 	if err != nil {
-		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
 		return
 	}
 
@@ -156,7 +160,12 @@ func (app *application) ListFollowers(w http.ResponseWriter, r *http.Request) {
 	pageStr := r.URL.Query().Get("page")
 	page := 0
 	if pageStr != "" {
-		page, _ = strconv.Atoi(pageStr)
+		if p, err := strconv.Atoi(pageStr); err == nil {
+			page = p
+		} else {
+			app.clientError(w, http.StatusBadRequest, "El parámetro 'page' debe ser un entero")
+			return
+		}
 	}
 
 	// 1. Obtener total de followers
@@ -189,7 +198,7 @@ func (app *application) ListFolloweds(w http.ResponseWriter, r *http.Request) {
 	idStr := params.ByName("id")
 	userID, err := strconv.Atoi(idStr)
 	if err != nil {
-		app.serverError(w, err, "El parámetro 'id' debe ser un entero")
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
 		return
 	}
 
@@ -197,7 +206,12 @@ func (app *application) ListFolloweds(w http.ResponseWriter, r *http.Request) {
 	pageStr := r.URL.Query().Get("page")
 	page := 0
 	if pageStr != "" {
-		page, _ = strconv.Atoi(pageStr)
+		if p, err := strconv.Atoi(pageStr); err == nil {
+			page = p
+		} else {
+			app.clientError(w, http.StatusBadRequest, "El parámetro 'page' debe ser un entero")
+			return
+		}
 	}
 
 	// 1. Obtener total de followers

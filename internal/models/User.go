@@ -37,7 +37,6 @@ func (m *UserModel) Register(user data.UserRegister) (string, error) {
 	return id, nil
 }
 
-
 func (m *UserModel) Login(user data.UserLogin) (bool, int, error) {
 	stmt := `CALL GetUserPassword(?)`
 	var password string
@@ -113,6 +112,20 @@ func (m *UserModel) DeleteReal(userID int) error {
 	return err
 }
 
+func (m *UserModel) GetAdminStatus(userID int) (bool, error) {
+	var isAdmin bool
+
+	stmt := `SELECT IsAdmin(?)`
+
+	err := m.DB.QueryRow(stmt, userID).Scan(&isAdmin)
+
+	if err != nil {
+		return false, fmt.Errorf("error interno de la base de datos")
+	}
+
+	return isAdmin, nil
+}
+
 func CreateToken() string {
 	bytes := make([]byte, 6)
 	rand.Read(bytes)
@@ -156,29 +169,29 @@ func verifyPassword(password, encodedHash string) (bool, error) {
 	if len(parts) != 6 {
 		return false, fmt.Errorf("invalid hash format")
 	}
-	
+
 	// Parse parameters from parts[3]: "m=65536,t=3,p=2"
 	var memory, iterations uint32
 	var parallelism uint8
-	
+
 	_, err := fmt.Sscanf(parts[3], "m=%d,t=%d,p=%d", &memory, &iterations, &parallelism)
 	if err != nil {
 		return false, fmt.Errorf("failed to parse parameters: %w", err)
 	}
-	
+
 	// Decode salt and hash
 	salt, err := base64.RawStdEncoding.DecodeString(parts[4])
 	if err != nil {
 		return false, fmt.Errorf("failed to decode salt: %w", err)
 	}
-	
+
 	hash, err := base64.RawStdEncoding.DecodeString(parts[5])
 	if err != nil {
 		return false, fmt.Errorf("failed to decode hash: %w", err)
 	}
-	
+
 	// Generate hash with same parameters
 	comparisonHash := argon2.IDKey([]byte(password), salt, iterations, memory, parallelism, uint32(len(hash)))
-	
+
 	return subtle.ConstantTimeCompare(hash, comparisonHash) == 1, nil
 }
