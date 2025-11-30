@@ -79,7 +79,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
 	router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
 	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
-	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
+	router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
 
 	// Manejadores para los reportes
 	/*
