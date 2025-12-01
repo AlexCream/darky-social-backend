@@ -54,6 +54,19 @@ func (app *application) logoutUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	cookie := &http.Cookie{
+		Name: 		app.sessionManager.Cookie.Name,
+		Value: 		"",
+		Path: 		app.sessionManager.Cookie.Path,
+		Domain: 	app.sessionManager.Cookie.Domain,
+		MaxAge: 	-1,
+		HttpOnly: 	app.sessionManager.Cookie.HttpOnly,
+		Secure: 	app.sessionManager.Cookie.Secure,
+		SameSite: 	app.sessionManager.Cookie.SameSite,
+	}
+
+	http.SetCookie(w, cookie)
+
 	response := data.Response{
 		Data: data.Success{
 			Message: "Sesión cerrada exitosamente",
