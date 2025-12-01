@@ -27,9 +27,9 @@ type Claims struct {
 }
 
 type UserRegister struct {
-	Username string `json:"username"`
-	Email    string `json:"email"`
-	Password string `json:"password"`
+	Username        string `json:"username"`
+	Email           string `json:"email"`
+	Password        string `json:"password"`
 	PasswordConfirm string `json:"passwordConfirm"`
 }
 
@@ -67,8 +67,43 @@ type UserPatchRequestBody struct {
 }
 
 type Profile struct {
+	ID             int     `json:"ID,omitempty"`
 	Username       string  `json:"username"`
 	ProfilePicture *string `json:"profilepicture"`
 	FullName       *string `json:"fullname"`
 	Biography      *string `json:"biography"`
 }
+
+/*
+type Blog struct {
+  BlogID ObjectID `json:"_id"`,
+  AuthorID int `json:"author_id"`,
+  Title string `json:"title"`,
+  Slug string[] `json:"slug"`,
+  Content_Body string `json:"content_body"`,
+  Tags []string `json:"tags"`,
+  State
+
+  "state": "published",
+  "metadata": {
+    "views": 0,
+    "total_score": 0,
+    "total_reports": 0
+  },
+  "dates": {
+    "published_at": {
+      "$date": "2025-11-30T12:00:00.000Z"
+    },
+    "created_at": {
+      "$date": "2025-11-30T12:00:00.000Z"
+    },
+    "updated_at": {
+      "$date": "2025-11-30T12:00:00.000Z"
+    }
+  }
+}
+
+type ObjectID struct {
+	BlogID string `json:"$oid"`
+}
+*/
