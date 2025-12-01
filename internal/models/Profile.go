@@ -86,6 +86,7 @@ func (m *ProfileModel) GetProfileByUserId(userID int) (*data.Profile, error) {
 	var p data.Profile
 
 	scanErr := rows.Scan(
+		&p.ID,
 		&p.Username,
 		&p.ProfilePicture,
 		&p.FullName,
@@ -131,7 +132,7 @@ func (m *ProfileModel) GetUserByUsername(username string) (*data.Profile, error)
 	var p data.Profile
 
 	scanErr := rows.Scan(
-		&p.Username, &p.ProfilePicture, &p.FullName, &p.Biography,
+		&p.ID, &p.Username, &p.ProfilePicture, &p.FullName, &p.Biography,
 	)
 
 	if scanErr != nil {
