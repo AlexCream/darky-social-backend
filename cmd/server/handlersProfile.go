@@ -326,7 +326,7 @@ func (app *application) searchUsers(w http.ResponseWriter, r *http.Request) {
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
-func (app *application) getUserProfile(w http.ResponseWriter, r *http.Request) {
+func (app *application) getUserProfileById(w http.ResponseWriter, r *http.Request) {
 	p := httprouter.ParamsFromContext(r.Context())
 	id, err := strconv.Atoi(p.ByName("id"))
 
@@ -340,7 +340,7 @@ func (app *application) getUserProfile(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	profile, err := app.profile.GetProfile(id)
+	profile, err := app.profile.GetProfileByUserId(id)
 
 	if err != nil {
 		app.serverError(w, err, err.Error())
@@ -367,7 +367,24 @@ func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	profile, err := app.profile.GetProfile(id)
+	profile, err := app.profile.GetProfileByUserId(id)
+
+	if err != nil {
+		app.serverError(w, err, err.Error())
+		return
+	}
+
+	response := data.Response{
+		Data: profile,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.Request) {
+	username := strings.TrimSpace(r.URL.Query().Get("user"))
+
+	profile, err := app.profile.GetUserByUsername(username)
 
 	if err != nil {
 		app.serverError(w, err, err.Error())
