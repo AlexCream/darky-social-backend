@@ -12,5 +12,8 @@ curl -v -k -H "Content-Type: application/json" http://127.0.0.1:50604/api/auth/l
 
 
 /api/auth/check
-curl -v -k -H "Content-Type: application/json" https://docnow.com.mx/api/auth/check -X GET
+curl -v -k -H "Content-Type: application/json" --cookie "session=3P0iawg6NX3CZoNs0aoiEj5iARdIr_AwQIu98yQ-MtY" https://darky.blog/api/auth/check -X GET 
+
+/api/users/profile
+curl -v -k -H "Content-Type: application/json" --cookie "session=3P0iawg6NX3CZoNs0aoiEj5iARdIr_AwQIu98yQ-MtY" https://darky.blog/api/users/profile?name=foxow -X GET 
 
