@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"database/sql"
 	"flag"
 	"log"
@@ -14,6 +15,13 @@ import (
 	"github.com/joho/godotenv"
 
 	"darky.foxowdv.net/internal/models"
+	mongoDB "darky.foxowdv.net/internal/mongo"
+
+	//INICIO SEGMENTO NUEVO
+	_ "go.mongodb.org/mongo-driver/v2/bson"
+	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
+	//FIN SEGMENTO NUEVO
 )
 
 // Global application dependencies
@@ -27,9 +35,11 @@ type application struct {
 	follower *models.FollowersModel
 	tags     *models.TagsModel
 	profile  *models.ProfileModel
-	jwtKey   []byte
+
+	mongoClient *mongoDB.MongoClient
 
 	// Session
+	jwtKey         []byte
 	sessionManager *scs.SessionManager
 }
 
@@ -47,23 +57,57 @@ func openDB(dsn string) (*sql.DB, error) {
 	return db, nil
 }
 
+func openMongo(uri string) (*mongo.Client, error) {
+	serverAPI := options.ServerAPI(options.ServerAPIVersion1)
+	opts := options.Client().ApplyURI(uri).SetServerAPIOptions(serverAPI)
+
+	// En v2, Connect ya verifica la conexión inicial, pero un Ping nunca sobra
+	client, err := mongo.Connect(opts)
+	if err != nil {
+		return nil, err
+	}
+
+	// Verificación de conexión (Ping)
+	// Usamos un contexto con timeout para no bloquear si Mongo está caído
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err := client.Ping(ctx, nil); err != nil {
+		return nil, err
+	}
+
+	return client, nil
+}
+
 func main() {
 	// Define command line flags
 	addr := flag.String("addr", ":3000", "HTTP network address")
 	godotenv.Load("/etc/.env")
 	dsn := os.Getenv("DB_DSN")
 	prod := os.Getenv("PROD") == "true"
+	mongoURI := os.Getenv("MONGODB_URI")
 	flag.Parse()
 
 	// Logs
 	infoLog := log.New(os.Stdout, "INFO\t", log.Ldate|log.Ltime)
 	errorLog := log.New(os.Stdout, "ERROR\t", log.Ldate|log.Ltime|log.Lshortfile)
 
-	// Initialize database
+	// Initialize database (MySQL)
 	db, err := openDB(dsn)
 	if err != nil {
 		errorLog.Fatal(err)
 	}
+
+	monClient, err := openMongo(mongoURI)
+	if err != nil {
+		errorLog.Fatal("Error conectando a MongoDB: ", err)
+	}
+
+	defer func() {
+		if err = monClient.Disconnect(context.TODO()); err != nil {
+			errorLog.Fatal(err)
+		}
+	}()
 
 	defer db.Close()
 
@@ -88,6 +132,8 @@ func main() {
 		follower: &models.FollowersModel{DB: db},
 		tags:     &models.TagsModel{DB: db},
 		profile:  &models.ProfileModel{DB: db},
+
+		mongoClient: &mongoDB.MongoClient{MDB: monClient},
 
 		sessionManager: sessionManager,
 	}
