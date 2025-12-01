@@ -244,3 +244,11 @@ func isAdmin(app *application, userID int) error {
 
 	return nil
 }
+
+func validateSesion(app *application, r *http.Request) (int, error) {
+	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userID == 0 {
+		return 0, fmt.Errorf("sesion no iniciada")
+	}
+	return userID, nil
+}

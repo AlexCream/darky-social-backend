@@ -57,6 +57,10 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodGet, "/api/users/followeds/:id/count", dynamic.ThenFunc(app.countFolloweds))
 	router.Handler(http.MethodGet, "/api/users/following/:id", dynamic.ThenFunc(app.ListFollowers))
 	router.Handler(http.MethodGet, "/api/users/followeds/:id", dynamic.ThenFunc(app.ListFolloweds))
+	router.Handler(http.MethodGet, "/api/me/followers/count", dynamic.ThenFunc(app.countFollowersMe))
+	router.Handler(http.MethodGet, "/api/me/followeds/count", dynamic.ThenFunc(app.countFollowedsMe))
+	router.Handler(http.MethodGet, "/api/me/following", dynamic.ThenFunc(app.ListFollowersMe))
+	router.Handler(http.MethodGet, "/api/me/followeds", dynamic.ThenFunc(app.ListFollowedsMe))
 
 	// Manejadores para la creacion de blogs
 	/*

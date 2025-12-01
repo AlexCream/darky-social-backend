@@ -238,3 +238,138 @@ func (app *application) ListFolloweds(w http.ResponseWriter, r *http.Request) {
 
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
+
+func (app *application) countFollowersMe(w http.ResponseWriter, r *http.Request) {
+	userID, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
+		return
+	}
+
+	followersCount, err := app.follower.GetFollowersCount(userID)
+	if err != nil {
+		app.serverError(w, err, "Error interno del servidor")
+		return
+	}
+
+	response := data.Response{
+		Data: data.FollowerListResponse{
+			Total: followersCount,
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) countFollowedsMe(w http.ResponseWriter, r *http.Request) {
+	userID, err := validateSesion(app, r)
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
+		return
+	}
+
+	followersCount, err := app.follower.GetFollowingCount(userID)
+	if err != nil {
+		app.serverError(w, err, "Error interno del servidor")
+		return
+	}
+
+	response := data.Response{
+		Data: data.FollowerListResponse{
+			Total: followersCount,
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) ListFollowersMe(w http.ResponseWriter, r *http.Request) {
+	userID, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
+		return
+	}
+
+	// Leer ?page=x
+	pageStr := r.URL.Query().Get("page")
+	page := 0
+	if pageStr != "" {
+		if p, err := strconv.Atoi(pageStr); err == nil {
+			page = p
+		} else {
+			app.clientError(w, http.StatusBadRequest, "El parámetro 'page' debe ser un entero")
+			return
+		}
+	}
+
+	// 1. Obtener total de followers
+	total, err := app.follower.GetFollowersCount(userID)
+	if err != nil {
+		app.serverError(w, err, "No se pudo obtener el conteo de followers")
+		return
+	}
+
+	// 2. Obtener lista paginada
+	users, err := app.follower.GetFollowersOf(userID, page)
+	if err != nil {
+		app.serverError(w, err, "No se pudo obtener la lista de followers")
+		return
+	}
+
+	// 3. Construir respuesta
+	response := data.Response{
+		Data: data.FollowerListResponse{
+			Total: total,
+			Users: users,
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) ListFollowedsMe(w http.ResponseWriter, r *http.Request) {
+	userID, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
+		return
+	}
+
+	// Leer ?page=x
+	pageStr := r.URL.Query().Get("page")
+	page := 0
+	if pageStr != "" {
+		if p, err := strconv.Atoi(pageStr); err == nil {
+			page = p
+		} else {
+			app.clientError(w, http.StatusBadRequest, "El parámetro 'page' debe ser un entero")
+			return
+		}
+	}
+
+	// 1. Obtener total de followers
+	total, err := app.follower.GetFollowingCount(userID)
+	if err != nil {
+		app.serverError(w, err, "No se pudo obtener el conteo de followers")
+		return
+	}
+
+	// 2. Obtener lista paginada
+	users, err := app.follower.GetFollowedsOf(userID, page)
+	if err != nil {
+		app.serverError(w, err, "No se pudo obtener la lista de followers")
+		return
+	}
+
+	// 3. Construir respuesta
+	response := data.Response{
+		Data: data.FollowerListResponse{
+			Total: total,
+			Users: users,
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
