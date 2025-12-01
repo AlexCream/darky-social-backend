@@ -354,6 +354,33 @@ func (app *application) getUserProfile(w http.ResponseWriter, r *http.Request) {
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
+func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request) {
+	id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor")
+		return
+	}
+
+	if id == 0 {
+		app.clientError(w, http.StatusBadRequest, "identificador de perfil incorrecto")
+		return
+	}
+
+	profile, err := app.profile.GetProfile(id)
+
+	if err != nil {
+		app.serverError(w, err, err.Error())
+		return
+	}
+
+	response := data.Response{
+		Data: profile,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
 func validateSesion(app *application, r *http.Request) (int, error) {
 	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
 	if userID == 0 {
