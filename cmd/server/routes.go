@@ -93,6 +93,8 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
 	router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
 
+	router.Handler(http.MethodPost, "/api/pruebaMongo", dynamic.ThenFunc(app.pruebaMongoDB))
+
 	// Manejadores para los reportes
 	/*
 		router.Handler(http.MethodPost, "/api/blog/:id/report", dynamic.ThenFunc(app.reportBlog))
