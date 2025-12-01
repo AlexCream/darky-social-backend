@@ -38,6 +38,7 @@ func (app *application) routes() http.Handler {
 	*/
 
 	// Manejadores para los recursos del perfil
+	router.Handler(http.MethodGet, "/api/me/profile/", dynamic.ThenFunc(app.getUserProfileMe))
 	router.Handler(http.MethodPatch, "/api/me/profile/username", dynamic.ThenFunc(app.updateUserUsername))
 	router.Handler(http.MethodPatch, "/api/me/profile/photo", dynamic.ThenFunc(app.updateUserPhoto))
 	router.Handler(http.MethodPatch, "/api/me/profile/description", dynamic.ThenFunc(app.updateUserDescription))
