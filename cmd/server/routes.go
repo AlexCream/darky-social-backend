@@ -117,9 +117,10 @@ func (app *application) routes() http.Handler {
 		router.Handler(http.MethodPatch, "/api/user/me/notifications/read", dynamic.ThenFunc(app.markAllNotificationsAsRead))
 	*/
 
+	router.Handler(http.MethodPatch, "/api/me/password", dynamic.ThenFunc(app.updateUserPassword))
+	//router.Handler(http.MethodPatch, "/api/me/account/verify", dynamic.ThenFunc(app.VerifyEmail))
+
 	/*
-		router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
-		router.Handler(http.MethodPost, "/api/users/me/verify-changes", dynamic.ThenFunc(app.VerifyUpdateUser))
 		router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
 	*/
 

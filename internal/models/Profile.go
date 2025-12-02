@@ -128,3 +128,14 @@ func (m *ProfileModel) GetUserByUsername(username string) (*data.Profile, error)
 
 	return &p, nil
 }
+
+func (m *ProfileModel) GetUsernameById(userID int) (string, error) {
+	stmt := `SELECT GetUsernameOf(?)`
+
+	var username string // Declare username here
+	err := m.DB.QueryRow(stmt, userID).Scan(&username)
+	if err != nil {
+		return "", err
+	}
+	return username, nil
+}

@@ -11,9 +11,9 @@ type MongoClient struct {
 	MDB *mongo.Client
 }
 
-func (m *MongoClient) InsertarEjemplo(datos interface{}) (*mongo.InsertOneResult, error) {
+func (m *MongoClient) InsertNewBlog(datos interface{}) (*mongo.InsertOneResult, error) {
 
-	collection := m.MDB.Database("darky_blogs").Collection("pruebas")
+	collection := m.MDB.Database("darky_blogs").Collection("posts")
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()

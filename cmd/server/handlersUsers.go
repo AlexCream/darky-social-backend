@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"darky.foxowdv.net/internal/data"
 )
@@ -12,20 +13,20 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 	var inData data.UserRegister
 	err := decoder.Decode(&inData)
 	if err != nil {
-		app.serverError(w, err, "Datos de entrada inválidos")
+		app.clientError(w, http.StatusBadRequest, "Datos de entrada inválidos")
 		return
 	}
 
 	// Validation
-	isValid, errMsg := app.validateRegisterData(&inData)
+	isValid, email, password, username, errMsg := app.validateRegisterData(&inData)
 	if !isValid {
 		app.clientError(w, http.StatusBadRequest, errMsg)
 		return
 	}
 
-	exists, err := app.user.CheckUsername(inData.Username)
+	exists, err := app.user.CheckUsername(username)
 	if err != nil {
-		app.serverError(w, err, "Error interno durante validacion")
+		app.serverError(w, err, "Error interno durante validacion de disponibilidad de username")
 		return
 	}
 
@@ -34,9 +35,9 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	exists, err = app.user.CheckEmail(inData.Email)
+	exists, err = app.user.CheckEmail(email)
 	if err != nil {
-		app.serverError(w, err, "Error interno durante validacion")
+		app.serverError(w, err, "Error interno durante validacion de disponibilidad de email")
 		return
 	}
 
@@ -46,7 +47,7 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// LÓGICA DE NEGOCIO
-	userID, err := app.user.Register(inData)
+	userID, err := app.user.Register(username, password, email)
 	if err != nil {
 		app.serverError(w, err, "Error interno durante el registro")
 		return
@@ -63,97 +64,108 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 	app.sendJsonResponse(w, http.StatusCreated, &response)
 }
 
+//	func (app *application) verifyAccount(w http.ResponseWriter, r *http.Request) {
+//	   var input data.VerifyAccountUserRequestBody
 //
-//func (app *application) verifyAccount(w http.ResponseWriter, r *http.Request) {
-//    var input data.VerifyAccountUserRequestBody
+//	   // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
+//	   if err := app.readJSON(w, r, &input); err != nil {
+//	       app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
+//	       return
+//	   }
 //
-//    // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
-//    if err := app.readJSON(w, r, &input); err != nil {
-//        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
-//        return
-//    }
+//	   // LÓGICA DE NEGOCIO
+//	   err := app.user.VerifyAccount(input.Email, input.Token)
+//	   if err != nil {
+//	       app.errorResponse(w, err.Error(), http.StatusInternalServerError)
+//	       return
+//	   }
 //
-//    // LÓGICA DE NEGOCIO
-//    err := app.user.VerifyAccount(input.Email, input.Token)
-//    if err != nil {
-//        app.errorResponse(w, err.Error(), http.StatusInternalServerError)
-//        return
-//    }
+//	   // RESPUESTA EXITOSA
+//	   response := data.Response{
+//	       Ok: true,
+//	       Data: "Cuenta verificada exitosamente",
+//	       StatusCode: http.StatusOK,
+//	   }
+//	   app.sendJsonResponse(&response, w)
+//	}
 //
-//    // RESPUESTA EXITOSA
-//    response := data.Response{
-//        Ok: true,
-//        Data: "Cuenta verificada exitosamente",
-//        StatusCode: http.StatusOK,
-//    }
-//    app.sendJsonResponse(&response, w)
-//}
+//	func (app *application) updateUserEmail(w http.ResponseWriter, r *http.Request) {
+//	   var input data.UpdateUserEmailRequestBody
 //
-//func (app *application) updateUserEmail(w http.ResponseWriter, r *http.Request) {
-//    var input data.UpdateUserEmailRequestBody
+//	   // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
+//	   if err := app.readJSON(w, r, &input); err != nil {
+//	       app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
+//	       return
+//	   }
 //
-//    // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
-//    if err := app.readJSON(w, r, &input); err != nil {
-//        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
-//        return
-//    }
+//	   // 2. VALIDACIONES ESPECÍFICAS
+//	   if !models.IsValidEmailSimple(input.NewEmail) {
+//	       app.errorResponse(w, "Email inválido", http.StatusBadRequest)
+//	       return
+//	   }
+//	   if input.NewEmail == "" || input.OldEmail == "" || input.TokenSesion == "" {
+//	       app.errorResponse(w, "Campos obligatorios faltantes", http.StatusBadRequest)
+//	       return
+//	   }
 //
-//    // 2. VALIDACIONES ESPECÍFICAS
-//    if !models.IsValidEmailSimple(input.NewEmail) {
-//        app.errorResponse(w, "Email inválido", http.StatusBadRequest)
-//        return
-//    }
-//    if input.NewEmail == "" || input.OldEmail == "" || input.TokenSesion == "" {
-//        app.errorResponse(w, "Campos obligatorios faltantes", http.StatusBadRequest)
-//        return
-//    }
+//	   // 3. LÓGICA DE NEGOCIO
+//	   err := app.user.UpdateEmail(input.NewEmail, input.OldEmail, input.TokenSesion)
+//	   if err != nil {
+//	       app.errorResponse(w, err.Error(), http.StatusInternalServerError)
+//	       return
+//	   }
 //
-//    // 3. LÓGICA DE NEGOCIO
-//    err := app.user.UpdateEmail(input.NewEmail, input.OldEmail, input.TokenSesion)
-//    if err != nil {
-//        app.errorResponse(w, err.Error(), http.StatusInternalServerError)
-//        return
-//    }
-//
-//    // 4. RESPUESTA EXITOSA
-//    response := data.Response{
-//        Ok: true,
-//        Data: "Correo de verificación enviado al nuevo email",
-//        StatusCode: http.StatusOK,
-//    }
-//    app.sendJsonResponse(&response, w)
-//}
-//
-//func (app *application) updateUserPassword(w http.ResponseWriter, r *http.Request) {
-//    var input data.UpdateUserPasswordRequestBody
-//
-//    // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
-//    if err := app.readJSON(w, r, &input); err != nil {
-//        app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
-//        return
-//    }
-//
-//    // VALIDACIONES ESPECÍFICAS
-//    if input.NewPassword == "" || input.OldPassword == "" || input.Email == "" {
-//        app.errorResponse(w, "Campos obligatorios faltantes", http.StatusBadRequest)
-//        return
-//    }
-//
-//    // LÓGICA DE NEGOCIO
-//    err := app.user.UpdatePass(input.NewPassword, input.OldPassword, input.Email)
-//    if err != nil {
-//        app.errorResponse(w, err.Error(), http.StatusInternalServerError)
-//        return
-//    }
-//
-//    // RESPUESTA EXITOSA
-//    response := data.Response{
-//        Ok: true,
-//        Data: "Correo de verificación enviado al email del usuario",
-//        StatusCode: http.StatusOK,
-//    }
-//    app.sendJsonResponse(&response, w)
-//}
+//	   // 4. RESPUESTA EXITOSA
+//	   response := data.Response{
+//	       Ok: true,
+//	       Data: "Correo de verificación enviado al nuevo email",
+//	       StatusCode: http.StatusOK,
+//	   }
+//	   app.sendJsonResponse(&response, w)
+//	}
+func (app *application) updateUserPassword(w http.ResponseWriter, r *http.Request) {
+	id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesión no iniciada")
+		return
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	var input data.UserPatchRequestBody
+	err = decoder.Decode(&input)
+
+	// MANEJO DE DECODIFICACIÓN (Usando auxiliar)
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "Sesión no iniciada")
+		return
+	}
+
+	password := strings.ReplaceAll(strings.TrimSpace(input.Password), " ", "")
+	passwordConfirm := strings.ReplaceAll(strings.TrimSpace(input.PasswordConfirm), " ", "")
+
+	// VALIDACIONES ESPECÍFICAS
+	if password == "" || passwordConfirm == "" || password != passwordConfirm {
+		app.clientError(w, http.StatusBadRequest, "Nueva contraseña vacia o no coincide con confirmacion")
+		return
+	}
+
+	// LÓGICA DE NEGOCIO
+	err = app.user.UpdatePassword(id, input.Password)
+	if err != nil {
+		app.serverError(w, err, "Error interno durante la actualizacion de contraseña")
+		return
+	}
+
+	// RESPUESTA EXITOSA
+	response := data.Response{
+		Data: data.Success{
+			Message: "Contraseña actualizada exitosamente",
+		},
+	}
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
 //
 //func (app *application) deleteUser(w http.ResponseWriter, r *http.Request) {
 //    var input data.DeleterUserRequestBody

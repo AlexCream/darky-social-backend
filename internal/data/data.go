@@ -64,9 +64,11 @@ type TagRequestBody struct {
 
 // estructuras par alos users
 type UserPatchRequestBody struct {
-	Username    string `json:"username,omitempty"`
-	Description string `json:"description,omitempty"`
-	Fullname    string `json:"fullname,omitempty"`
+	Username        string `json:"username,omitempty"`
+	Description     string `json:"description,omitempty"`
+	Fullname        string `json:"fullname,omitempty"`
+	Password        string `json:"password,omitempty"`
+	PasswordConfirm string `json:"passwordConfirm,omitempty"`
 }
 
 type Profile struct {
@@ -75,6 +77,13 @@ type Profile struct {
 	ProfilePicture *string `json:"profilepicture"`
 	FullName       *string `json:"fullname"`
 	Biography      *string `json:"biography"`
+}
+
+type NewBlog struct {
+	Title       string   `bson:"title" json:"title"`
+	Description string   `bson:"description" json:"description"`
+	ContentBody string   `bson:"content_body" json:"content_body"`
+	Tags        []string `bson:"tags" json:"tags"`
 }
 
 type Blog struct {

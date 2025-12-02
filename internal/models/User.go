@@ -18,20 +18,15 @@ type UserModel struct {
 	DB *sql.DB
 }
 
-func (m *UserModel) Register(user data.UserRegister) (string, error) {
-
-	hashedPassword, err := hashPassword(user.Password)
-	if err != nil {
-		return "0", err
-	}
+func (m *UserModel) Register(username, password, email string) (string, error) {
 
 	stmt := `CALL InsertUser(?, ?, ?)`
 
 	// Insertar usuario
 	var id string
-	err = m.DB.QueryRow(stmt, user.Email, hashedPassword, user.Username).Scan(&id)
+	err := m.DB.QueryRow(stmt, email, password, username).Scan(&id)
 	if err != nil {
-		return "0", err
+		return "", err
 	}
 
 	return id, nil
@@ -89,10 +84,15 @@ func (m *UserModel) VerifyAccount(userID int, token string) error {
 }
 
 func (m *UserModel) UpdatePassword(userID int, newPassword string) error {
+	hashedPassword, err := hashPassword(newPassword)
+
+	if err != nil {
+		return err
+	}
 
 	stmt := `CALL UpdatePassword(?, ?, NOW())`
 
-	_, err := m.DB.Exec(stmt, userID, newPassword)
+	_, err = m.DB.Exec(stmt, userID, hashedPassword)
 	return err
 }
 
