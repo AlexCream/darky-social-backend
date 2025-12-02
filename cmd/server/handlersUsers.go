@@ -137,21 +137,47 @@ func (app *application) updateUserPassword(w http.ResponseWriter, r *http.Reques
 
 	// MANEJO DE DECODIFICACIÓN (Usando auxiliar)
 	if err != nil {
-		app.clientError(w, http.StatusBadRequest, "Sesión no iniciada")
+		app.clientError(w, http.StatusBadRequest, "Error en datos de entrada")
 		return
 	}
 
 	password := strings.ReplaceAll(strings.TrimSpace(input.Password), " ", "")
 	passwordConfirm := strings.ReplaceAll(strings.TrimSpace(input.PasswordConfirm), " ", "")
 
-	// VALIDACIONES ESPECÍFICAS
-	if password == "" || passwordConfirm == "" || password != passwordConfirm {
-		app.clientError(w, http.StatusBadRequest, "Nueva contraseña vacia o no coincide con confirmacion")
+	if password == "" {
+		app.clientError(w, http.StatusBadRequest, "Se requiere una contraseña")
+		return
+	}
+
+	if strings.ContainsAny(password, " ") {
+		app.clientError(w, http.StatusBadRequest, "La contraseña no puede contener espacios en blanco")
+		return
+	}
+
+	if len(password) > 128 {
+		app.clientError(w, http.StatusBadRequest, "La contraseña no puede ser mayor a 128 caracteres")
+		return
+	}
+
+	if len(password) < 8 {
+		app.clientError(w, http.StatusBadRequest, "La contraseña debe de tener al menos 8 caracteres")
+		return
+	}
+
+	// Password confirmation
+	if password != passwordConfirm {
+		app.clientError(w, http.StatusBadRequest, "Las contraseñas no coinciden")
+		return
+	}
+
+	hashedPassword, err := hashPassword(password)
+	if err != nil {
+		app.serverError(w, err, "Error interno durante la encriptacion")
 		return
 	}
 
 	// LÓGICA DE NEGOCIO
-	err = app.user.UpdatePassword(id, input.Password)
+	err = app.user.UpdatePassword(id, hashedPassword)
 	if err != nil {
 		app.serverError(w, err, "Error interno durante la actualizacion de contraseña")
 		return

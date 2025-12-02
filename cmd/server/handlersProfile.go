@@ -411,12 +411,12 @@ func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request)
 	id, err := validateSesion(app, r)
 
 	if err != nil {
-		app.serverError(w, err, "error interno del servidor")
+		app.serverError(w, err, err.Error())
 		return
 	}
 
 	if id == 0 {
-		app.clientError(w, http.StatusBadRequest, "identificador de perfil incorrecto")
+		app.clientError(w, http.StatusBadRequest, "Sesion no iniciada")
 		return
 	}
 

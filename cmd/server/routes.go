@@ -26,9 +26,15 @@ func (app *application) routes() http.Handler {
 
 	// Manejadores para recursos de usuario
 	router.Handler(http.MethodPost, "/api/auth/register", dynamic.ThenFunc(app.registerUser))
-	//router.Handler(http.MethodPost, "/api/auth/verify-account", dynamic.ThenFunc(app.verifyAccount))
 	router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
 	router.Handler(http.MethodPost, "/api/auth/logout", dynamic.ThenFunc(app.logoutUser))
+
+	router.Handler(http.MethodPatch, "/api/me/password", dynamic.ThenFunc(app.updateUserPassword))
+	//router.Handler(http.MethodPatch, "/api/me/account/verify", dynamic.ThenFunc(app.VerifyEmail))
+
+	/*
+		router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
+	*/
 
 	router.Handler(http.MethodGet, "/api/auth/check", dynamic.ThenFunc(app.checkSession))
 	/*
@@ -38,7 +44,7 @@ func (app *application) routes() http.Handler {
 	*/
 
 	// Manejadores para los recursos del perfil
-	router.Handler(http.MethodGet, "/api/me/profile/", dynamic.ThenFunc(app.getUserProfileMe))
+	router.Handler(http.MethodGet, "/api/me/profile", dynamic.ThenFunc(app.getUserProfileMe))
 	router.Handler(http.MethodPatch, "/api/me/profile/username", dynamic.ThenFunc(app.updateUserUsername))
 	router.Handler(http.MethodPatch, "/api/me/profile/photo", dynamic.ThenFunc(app.updateUserPhoto))
 	router.Handler(http.MethodPatch, "/api/me/profile/description", dynamic.ThenFunc(app.updateUserDescription))
@@ -115,13 +121,6 @@ func (app *application) routes() http.Handler {
 		router.Handler(http.MethodGet, "/api/user/me/notifications", dynamic.ThenFunc(app.listNotifications))
 		router.Handler(http.MethodPatch, "/api/user/me/notifications/:id/read", dynamic.ThenFunc(app.markNotificationAsRead))
 		router.Handler(http.MethodPatch, "/api/user/me/notifications/read", dynamic.ThenFunc(app.markAllNotificationsAsRead))
-	*/
-
-	router.Handler(http.MethodPatch, "/api/me/password", dynamic.ThenFunc(app.updateUserPassword))
-	//router.Handler(http.MethodPatch, "/api/me/account/verify", dynamic.ThenFunc(app.VerifyEmail))
-
-	/*
-		router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
 	*/
 
 	standard := alice.New(app.recoverPanic, app.logRequest, secureHeaders)

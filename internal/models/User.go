@@ -84,15 +84,10 @@ func (m *UserModel) VerifyAccount(userID int, token string) error {
 }
 
 func (m *UserModel) UpdatePassword(userID int, newPassword string) error {
-	hashedPassword, err := hashPassword(newPassword)
 
-	if err != nil {
-		return err
-	}
+	stmt := `CALL UpdatePassword(?, ?)`
 
-	stmt := `CALL UpdatePassword(?, ?, NOW())`
-
-	_, err = m.DB.Exec(stmt, userID, hashedPassword)
+	_, err := m.DB.Exec(stmt, userID, newPassword)
 	return err
 }
 
