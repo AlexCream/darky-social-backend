@@ -75,6 +75,17 @@ func (app *application) logoutUser(w http.ResponseWriter, r *http.Request) {
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
+
+func (app *application) checkSession(w http.ResponseWriter, r *http.Request) {
+	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+    if userID == 0 {
+        http.Error(w, "Unauthorized", http.StatusUnauthorized)
+        return
+    }
+    w.WriteHeader(http.StatusOK)
+}
+
+
 func (app *application) refreshToken(w http.ResponseWriter, r *http.Request) {
 
 }

@@ -30,6 +30,13 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
 	router.Handler(http.MethodPost, "/api/auth/logout", dynamic.ThenFunc(app.logoutUser))
 
+	router.Handler(http.MethodGet, "/api/auth/check", dynamic.ThenFunc(app.checkSession))
+	/*
+		router.Handler(http.MethodPatch, "/api/users/me/password", dynamic.ThenFunc(app.updateUserPassword))
+		router.Handler(http.MethodPost, "/api/users/me/verify-changes", dynamic.ThenFunc(app.VerifyUpdateUser))
+		router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
+	*/
+
 	// Manejadores para los recursos del perfil
 	router.Handler(http.MethodGet, "/api/me/profile/", dynamic.ThenFunc(app.getUserProfileMe))
 	router.Handler(http.MethodPatch, "/api/me/profile/username", dynamic.ThenFunc(app.updateUserUsername))
@@ -88,7 +95,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
 	router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
 
-	router.Handler(http.MethodPost, "/api/pruebaMongo", dynamic.ThenFunc(app.pruebaMongoDB))
+	//router.Handler(http.MethodPost, "/api/pruebaMongo", dynamic.ThenFunc(app.pruebaMongoDB))
 
 	// Manejadores para los reportes
 	/*

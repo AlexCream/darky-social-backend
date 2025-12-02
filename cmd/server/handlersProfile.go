@@ -435,7 +435,7 @@ func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request)
 }
 
 func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.Request) {
-	username := strings.TrimSpace(r.URL.Query().Get("user"))
+	username := strings.TrimSpace(r.URL.Query().Get("username"))
 
 	profile, err := app.profile.GetUserByUsername(username)
 
