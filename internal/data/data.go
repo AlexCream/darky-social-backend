@@ -1,7 +1,10 @@
 package data
 
 import (
+	"time"
+
 	"github.com/golang-jwt/jwt/v5"
+	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // General
@@ -67,43 +70,36 @@ type UserPatchRequestBody struct {
 }
 
 type Profile struct {
-	ID             int     `json:"ID,omitempty"`
+	UserID         int     `json:"user_id"`
 	Username       string  `json:"username"`
 	ProfilePicture *string `json:"profilepicture"`
 	FullName       *string `json:"fullname"`
 	Biography      *string `json:"biography"`
 }
 
-/*
 type Blog struct {
-  BlogID ObjectID `json:"_id"`,
-  AuthorID int `json:"author_id"`,
-  Title string `json:"title"`,
-  Slug string[] `json:"slug"`,
-  Content_Body string `json:"content_body"`,
-  Tags []string `json:"tags"`,
-  State
+	// primitive.ObjectID se maneja automáticamente como el _id de Mongo
+	ID primitive.ObjectID `bson:"_id,omitempty" json:"id"`
 
-  "state": "published",
-  "metadata": {
-    "views": 0,
-    "total_score": 0,
-    "total_reports": 0
-  },
-  "dates": {
-    "published_at": {
-      "$date": "2025-11-30T12:00:00.000Z"
-    },
-    "created_at": {
-      "$date": "2025-11-30T12:00:00.000Z"
-    },
-    "updated_at": {
-      "$date": "2025-11-30T12:00:00.000Z"
-    }
-  }
+	AuthorID    int          `bson:"author_id" json:"author_id"`
+	Title       string       `bson:"title" json:"title"`
+	Description string       `bson:"description" json:"description"`
+	ContentBody string       `bson:"content_body" json:"content_body"`
+	Tags        []string     `bson:"tags" json:"tags"`
+	State       bool         `bson:"status" json:"status"`
+	Metadata    BlogMetadata `bson:"metadata" json:"metadata"`
 }
 
-type ObjectID struct {
-	BlogID string `json:"$oid"`
+type BlogMetadata struct {
+	Views        int       `bson:"views" json:"views"`
+	TotalScore   int       `bson:"total_score" json:"total_score"`
+	TotalReports int       `bson:"total_reports" json:"total_reports"`
+	Dates        BlogDates `bson:"dates" json:"dates"`
 }
-*/
+
+type BlogDates struct {
+	// El driver convierte time.Time a ISODate en MongoDB
+	PublishedAt time.Time `bson:"published_at" json:"published_at"`
+	CreatedAt   time.Time `bson:"created_at" json:"created_at"`
+	UpdatedAt   time.Time `bson:"updated_at" json:"updated_at"`
+}

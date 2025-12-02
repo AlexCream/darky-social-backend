@@ -145,6 +145,59 @@ func (app *application) updateUserFullname(w http.ResponseWriter, r *http.Reques
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
+func (app *application) updateUserFullnameAndDescription(w http.ResponseWriter, r *http.Request) {
+	userID, err := validateSesion(app, r)
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	var inData data.UserPatchRequestBody
+	err = decoder.Decode(&inData)
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor")
+		return
+	}
+
+	fullname := strings.TrimSpace(inData.Fullname)
+	description := strings.TrimSpace(inData.Description)
+
+	if len(fullname) > 100 {
+		app.clientError(w, http.StatusBadRequest, "El nombre completo no puede exceder 100 caracteres")
+		return
+	}
+
+	if len(description) > 500 {
+		app.clientError(w, http.StatusBadRequest, "La descripcion no puede exceder 500 caracteres")
+		return
+	}
+
+	err = app.profile.UpdateFullName(userID, fullname)
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor al actualizar nombre")
+		return
+	}
+
+	err = app.profile.UpdateBiography(userID, description)
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor al actualizar descripcion")
+		return
+	}
+
+	response := data.Response{
+		Data: data.Success{
+			Id:      strconv.Itoa(userID),
+			Message: "Nombre actualizado correctamente a " + fullname + " y descripciona actalizada correctamente",
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
 func (app *application) updateUserPrivacy(w http.ResponseWriter, r *http.Request) {
 	userID, err := validateSesion(app, r)
 
