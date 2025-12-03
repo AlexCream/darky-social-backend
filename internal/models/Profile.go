@@ -116,6 +116,7 @@ func (m *ProfileModel) GetUserByUsername(username string) (*data.Profile, error)
 	var p data.Profile
 
 	err = rows.Scan(
+		&p.UserID,
 		&p.Username,
 		&p.ProfilePicture,
 		&p.FullName,
