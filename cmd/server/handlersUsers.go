@@ -64,65 +64,6 @@ func (app *application) registerUser(w http.ResponseWriter, r *http.Request) {
 	app.sendJsonResponse(w, http.StatusCreated, &response)
 }
 
-//	func (app *application) verifyAccount(w http.ResponseWriter, r *http.Request) {
-//	   var input data.VerifyAccountUserRequestBody
-//
-//	   // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
-//	   if err := app.readJSON(w, r, &input); err != nil {
-//	       app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
-//	       return
-//	   }
-//
-//	   // LÓGICA DE NEGOCIO
-//	   err := app.user.VerifyAccount(input.Email, input.Token)
-//	   if err != nil {
-//	       app.errorResponse(w, err.Error(), http.StatusInternalServerError)
-//	       return
-//	   }
-//
-//	   // RESPUESTA EXITOSA
-//	   response := data.Response{
-//	       Ok: true,
-//	       Data: "Cuenta verificada exitosamente",
-//	       StatusCode: http.StatusOK,
-//	   }
-//	   app.sendJsonResponse(&response, w)
-//	}
-//
-//	func (app *application) updateUserEmail(w http.ResponseWriter, r *http.Request) {
-//	   var input data.UpdateUserEmailRequestBody
-//
-//	   // MANEJO DE DECODIFICACIÓN (Usando auxiliar)
-//	   if err := app.readJSON(w, r, &input); err != nil {
-//	       app.errorResponse(w, "Solicitud inválida", http.StatusBadRequest)
-//	       return
-//	   }
-//
-//	   // 2. VALIDACIONES ESPECÍFICAS
-//	   if !models.IsValidEmailSimple(input.NewEmail) {
-//	       app.errorResponse(w, "Email inválido", http.StatusBadRequest)
-//	       return
-//	   }
-//	   if input.NewEmail == "" || input.OldEmail == "" || input.TokenSesion == "" {
-//	       app.errorResponse(w, "Campos obligatorios faltantes", http.StatusBadRequest)
-//	       return
-//	   }
-//
-//	   // 3. LÓGICA DE NEGOCIO
-//	   err := app.user.UpdateEmail(input.NewEmail, input.OldEmail, input.TokenSesion)
-//	   if err != nil {
-//	       app.errorResponse(w, err.Error(), http.StatusInternalServerError)
-//	       return
-//	   }
-//
-//	   // 4. RESPUESTA EXITOSA
-//	   response := data.Response{
-//	       Ok: true,
-//	       Data: "Correo de verificación enviado al nuevo email",
-//	       StatusCode: http.StatusOK,
-//	   }
-//	   app.sendJsonResponse(&response, w)
-//	}
 func (app *application) updateUserPassword(w http.ResponseWriter, r *http.Request) {
 	id, err := validateSesion(app, r)
 

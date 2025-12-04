@@ -8,6 +8,13 @@ type Validation struct {
 	DB * sql.DB
 }
 
+func (m *Validation) InsertToken(token string, userID int) error {
+	stmt := `CALL InsertValidationToken(?,?)`
+	_, err := m.DB.Exec(stmt, token, userID)
+	return err
+	DB * sql.DB
+}
+
 //func (m *Validation) SelectAdmin(token string) (bool, error) {
 //    var isRealAdmin bool
 //
