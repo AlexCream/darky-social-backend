@@ -1,5 +1,6 @@
 package models
 
+/*
 import "database/sql"
 
 type Models struct {
@@ -17,3 +18,4 @@ func NewModels(db *sql.DB) Models {
         Followers: &FollowersModel{DB: db},
     }
 }
+*/

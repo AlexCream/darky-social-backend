@@ -35,6 +35,7 @@ type application struct {
 	follower *models.FollowersModel
 	tags     *models.TagsModel
 	profile  *models.ProfileModel
+	blog     *models.BlogsModel
 
 	mongoClient *mongoDB.MongoClient
 
@@ -133,6 +134,7 @@ func main() {
 		follower: &models.FollowersModel{DB: db},
 		tags:     &models.TagsModel{DB: db},
 		profile:  &models.ProfileModel{DB: db},
+		blog:     &models.BlogsModel{DB: db},
 
 		mongoClient: &mongoDB.MongoClient{MDB: monClient},
 
