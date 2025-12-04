@@ -5,13 +5,7 @@ import (
 )
 
 type Validation struct {
-	DB *sql.DB
-}
-
-func (m *Validation) InsertToken(token string, userID int) error {
-	stmt := `CALL InsertValidationToken(?,?)`
-	_, err := m.DB.Exec(stmt, token, userID)
-	return err
+	DB * sql.DB
 }
 
 //func (m *Validation) SelectAdmin(token string) (bool, error) {
@@ -24,7 +18,7 @@ func (m *Validation) InsertToken(token string, userID int) error {
 //    if err != nil {
 //        return 0, err
 //    }
-//
+//	
 //    return isRealAdmin, nil
 //}
 //
@@ -34,10 +28,10 @@ func (m *Validation) InsertToken(token string, userID int) error {
 //    query := `SELECT userIDSesion(?)`
 //
 //    err := m.DB.QueryRow(token, userID).Scan(&IdUsuario)
-//
+//	
 //    if err != nil {
 //        return 0, err
 //    }
-//
+//	
 //    return IdUsuario, nil
 //}
