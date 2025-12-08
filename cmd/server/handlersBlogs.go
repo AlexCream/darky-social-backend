@@ -1,13 +1,13 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"net/http"
 	"time"
 
 	"github.com/julienschmidt/httprouter"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 
 	"darky.foxowdv.net/internal/data"
 )
@@ -30,6 +30,7 @@ func (app *application) CrearNuevoBlog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	datos := data.Blog{
+		ID:          random24(),
 		AuthorID:    id,
 		Title:       newBlog.Title,
 		Description: newBlog.Description,
@@ -51,31 +52,13 @@ func (app *application) CrearNuevoBlog(w http.ResponseWriter, r *http.Request) {
 	newblog, err := app.mongoClient.InsertNewBlog(datos)
 
 	if newblog.Acknowledged {
-		var createdID string
 
-		// Intentar extraer el hex del ObjectID de forma robusta
-		if oid, ok := newblog.InsertedID.(primitive.ObjectID); ok {
-			createdID = oid.Hex()
-		} else if str, ok := newblog.InsertedID.(string); ok {
-			createdID = str
-		} else {
-			// Fallback: convertir a string y limpiar si contiene "ObjectID"
-			raw := fmt.Sprint(newblog.InsertedID)
-			// Si contiene ObjectID("..."), extraer solo el hex
-			if len(raw) > 10 && raw[:9] == "ObjectID(" {
-				// Extraer contenido entre comillas: ObjectID("692f15e52a558f4b82de4b0d")
-				createdID = raw[10 : len(raw)-2] // salta ObjectID(" y quita ")
-			} else {
-				createdID = raw
-			}
-		}
-
-		app.blog.InsertNewBlog(createdID, id)
+		app.blog.InsertNewBlog(datos.ID, id)
 
 		if err != nil {
 			err = nil
 			app.serverError(w, err, "Error al insertar el blog en la base de datos")
-			_, err := app.mongoClient.RealDeleteBlog(createdID)
+			_, err := app.mongoClient.RealDeleteBlog(datos.ID)
 
 			if err != nil {
 				app.serverError(w, err, "Error al eliminar el blog de MongoDB tras fallo en SQL")
@@ -85,7 +68,7 @@ func (app *application) CrearNuevoBlog(w http.ResponseWriter, r *http.Request) {
 
 		response := data.Response{
 			Data: data.Success{
-				Id:      createdID,
+				Id:      datos.ID,
 				Message: "Blog creado exitosamente",
 			},
 		}
@@ -126,10 +109,45 @@ func (app *application) ChangeBlogVisibility(w http.ResponseWriter, r *http.Requ
 	app.sendJsonResponse(w, codigo, &response)
 }
 
+func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
+	p := httprouter.ParamsFromContext(r.Context())
+	idStr := p.ByName("id")
+
+	status, err := app.blog.GetBlogStatusByID(idStr)
+
+	if err != nil {
+		if status {
+			app.clientError(w, http.StatusNotFound, "El blog no existe")
+			return
+		} else {
+			app.serverError(w, err, "Error al obtener el estado del blog")
+			return
+		}
+	}
+
+	if !status {
+		app.clientError(w, http.StatusUnauthorized, "El blog no está publicado")
+		return
+	}
+
+	var blog = data.Blog{}
+
+	err = app.mongoClient.GetBlogByID(idStr, &blog)
+
+	if err != nil {
+		app.serverError(w, err, "Error al buscar el blog en mongoDB "+idStr)
+		return
+	}
+
+	response := data.Response{
+		Data: blog,
+	}
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
 // eliminar un blog
 // modificar un blog
 // listar borradores del usuario
-// cambiar visibilidad del blog
 
 // Manejadores para las reacciones a blogs
 // reaccionar a un blog
@@ -143,3 +161,8 @@ func (app *application) ChangeBlogVisibility(w http.ResponseWriter, r *http.Requ
 // Manejadores para los tags
 // crear tag
 // listar tags;
+func random24() string {
+	b := make([]byte, 18) // 18 bytes = 24 chars en base64 sin padding
+	rand.Read(b)
+	return base64.RawURLEncoding.EncodeToString(b)
+}

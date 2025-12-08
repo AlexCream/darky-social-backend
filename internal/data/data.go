@@ -4,7 +4,6 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 )
 
 // General
@@ -87,7 +86,7 @@ type NewBlog struct {
 
 type Blog struct {
 	// primitive.ObjectID se maneja automáticamente como el _id de Mongo
-	ID primitive.ObjectID `bson:"_id,omitempty" json:"id"`
+	ID string `bson:"_id,omitempty" json:"id"`
 
 	AuthorID    int          `bson:"author_id" json:"author_id"`
 	Title       string       `bson:"title" json:"title"`

@@ -42,3 +42,16 @@ func (m *BlogsModel) ChangeBlogVisibility(blogID string, userID int) (bool, int,
 
 	return true, http.StatusOK, nil
 }
+
+func (m *BlogsModel) GetBlogStatusByID(blogID string) (bool, error) {
+	var status bool
+	stmt := `SELECT BlogStatus(?);`
+	err := m.DB.QueryRow(stmt, blogID).Scan(&status)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return true, fmt.Errorf("el blog no existe")
+		}
+		return false, err
+	}
+	return status, nil
+}

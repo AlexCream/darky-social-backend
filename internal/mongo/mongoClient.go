@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"darky.foxowdv.net/internal/data"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
@@ -21,20 +22,7 @@ func (m *MongoClient) InsertNewBlog(datos interface{}) (*mongo.InsertOneResult, 
 	defer cancel()
 
 	return collection.InsertOne(ctx, datos)
-	/*
-	   collection.FindOne()
-	   collection.Find()
 
-	   collection.InsertMany()
-	   collection.InsertOne()
-
-	   collection.DeleteMany()
-	   collection.DeleteOne()
-
-	   collection.UpdateByID()
-	   collection.UpdateMany()
-	   collection.UpdateOne()
-	*/
 }
 
 func (m *MongoClient) RealDeleteBlog(blogid string) (*mongo.DeleteResult, error) {
@@ -54,3 +42,38 @@ func (m *MongoClient) RealDeleteBlog(blogid string) (*mongo.DeleteResult, error)
 
 	return collection.DeleteOne(ctx, filter)
 }
+
+func (m *MongoClient) GetBlogByID(blogid string, blog *data.Blog) error {
+	collection := m.MDB.Database("darky_blogs").Collection("posts")
+
+	// Intentar convertir normalmente
+	/*
+		parsedID, err := bson.ObjectIDFromHex(blogid)
+		if err != nil {
+			return err
+		}*/
+
+	//filter := bson.D{{Key: "_id", Value: blogid}}
+	filter := bson.M{"_id": blogid}
+
+	err := collection.FindOne(context.TODO(), filter).Decode(blog)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+/*
+collection.FindOne()
+collection.Find()
+
+collection.InsertMany()
+collection.InsertOne()
+
+collection.DeleteMany()
+collection.DeleteOne()
+
+collection.UpdateByID()
+collection.UpdateMany()
+collection.UpdateOne()
+*/
