@@ -1,6 +1,10 @@
 package models
 
-import "database/sql"
+import (
+	"database/sql"
+	"fmt"
+	"net/http"
+)
 
 type BlogsModel struct {
 	DB *sql.DB
@@ -13,4 +17,28 @@ func (m *BlogsModel) InsertNewBlog(blogID string, authorID int) error {
 		return err
 	}
 	return nil
+}
+
+func (m *BlogsModel) ChangeBlogVisibility(blogID string, userID int) (bool, int, error) {
+	var authorID int
+	stmt := `SELECT AuthorOf(?);`
+	err := m.DB.QueryRow(stmt, blogID).Scan(&authorID)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return true, http.StatusNotFound, fmt.Errorf("este blog no existe")
+		}
+		return false, http.StatusInternalServerError, err
+	}
+
+	if authorID != userID {
+		return true, http.StatusUnauthorized, fmt.Errorf("no eres el autor de este post")
+	}
+
+	stmt = `CALL TogglePostStatus(?);`
+	_, err = m.DB.Exec(stmt, blogID)
+	if err != nil {
+		return false, http.StatusInternalServerError, err
+	}
+
+	return true, http.StatusOK, nil
 }

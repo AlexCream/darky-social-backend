@@ -70,13 +70,14 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodGet, "/api/me/followeds", dynamic.ThenFunc(app.ListFollowedsMe))
 
 	router.Handler(http.MethodPost, "/api/blog", dynamic.ThenFunc(app.CrearNuevoBlog))
+	router.Handler(http.MethodPatch, "/api/blog/:id/publish", dynamic.ThenFunc(app.ChangeBlogVisibility))
 	// Manejadores para la creacion de blogs
 	/*
 		router.Handler(http.MethodGet, "/api/blog/:id", dynamic.ThenFunc(app.getBlog))
 		router.Handler(http.MethodPut, "/api/blog/:id", dynamic.ThenFunc(app.updateBlog))
 		router.Handler(http.MethodDelete, "/api/blog/:id", dynamic.ThenFunc(app.deleteBlog))
 		router.Handler(http.MethodGet, "/api/blog/me/drafts", dynamic.ThenFunc(app.listUserDrafts))
-		router.Handler(http.MethodPatch, "/api/blog/:id/publish", dynamic.ThenFunc(app.changeBlogVisibility))
+
 	*/
 
 	//Manejadores para las reacciones a blogs

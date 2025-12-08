@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/julienschmidt/httprouter"
 	"go.mongodb.org/mongo-driver/bson/primitive"
 
 	"darky.foxowdv.net/internal/data"
@@ -92,6 +93,37 @@ func (app *application) CrearNuevoBlog(w http.ResponseWriter, r *http.Request) {
 	} else {
 		app.serverError(w, err, "Error al crear el blog")
 	}
+}
+
+func (app *application) ChangeBlogVisibility(w http.ResponseWriter, r *http.Request) {
+	p := httprouter.ParamsFromContext(r.Context())
+	idStr := p.ByName("id")
+
+	userID, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	succes, codigo, err := app.blog.ChangeBlogVisibility(idStr, userID)
+
+	if !succes {
+		app.serverError(w, err, "Error al cambiar la visibilidad del blog")
+		return
+	}
+
+	if err != nil {
+		app.clientError(w, codigo, "Error al cambiar la visibilidad del blog")
+		return
+	}
+	response := data.Response{
+		Data: data.Success{
+			Id:      idStr,
+			Message: "Visibilidad del blog cambiada exitosamente",
+		},
+	}
+	app.sendJsonResponse(w, codigo, &response)
 }
 
 // eliminar un blog
