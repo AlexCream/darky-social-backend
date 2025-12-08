@@ -75,7 +75,6 @@ type Profile struct {
 	UserID         int     `json:"user_id"`
 	Username       string  `json:"username"`
 	ProfilePicture *string `json:"profilepicture"`
-	FullName       *string `json:"fullname"`
 	Biography      *string `json:"biography"`
 }
 

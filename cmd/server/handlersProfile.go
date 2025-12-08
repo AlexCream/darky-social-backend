@@ -105,6 +105,7 @@ func (app *application) updateUserDescription(w http.ResponseWriter, r *http.Req
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
+/*
 func (app *application) updateUserFullname(w http.ResponseWriter, r *http.Request) {
 	userID, err := validateSesion(app, r)
 	if err != nil {
@@ -197,6 +198,7 @@ func (app *application) updateUserFullnameAndDescription(w http.ResponseWriter, 
 
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
+*/
 
 func (app *application) updateUserPrivacy(w http.ResponseWriter, r *http.Request) {
 	userID, err := validateSesion(app, r)
@@ -349,33 +351,6 @@ func (app *application) updateUserPhoto(w http.ResponseWriter, r *http.Request) 
 	response := data.Response{
 		Data: map[string]string{"path": dstPath},
 	}
-	app.sendJsonResponse(w, http.StatusOK, &response)
-}
-
-func (app *application) searchUsers(w http.ResponseWriter, r *http.Request) {
-	q := strings.TrimSpace(r.URL.Query().Get("q"))
-	if q == "" {
-		app.clientError(w, http.StatusBadRequest, "Parámetro 'q' requerido")
-		return
-	}
-
-	if len(q) < 2 {
-		app.clientError(w, http.StatusBadRequest, "El término de búsqueda es demasiado corto")
-		return
-	}
-
-	exists, err := app.user.CheckUsername(q)
-	if err != nil {
-		app.serverError(w, err, "error interno del servidor")
-		return
-	}
-
-	var results []map[string]interface{}
-	if exists {
-		results = append(results, map[string]interface{}{"username": q})
-	}
-
-	response := data.Response{Data: results}
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 

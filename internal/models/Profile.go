@@ -41,12 +41,13 @@ func (m *ProfileModel) UpdateBiography(userID int, biography string) error {
 	return err
 }
 
-// Actualiza el nombre completo
+/* Actualiza el nombre completo
 func (m *ProfileModel) UpdateFullName(userID int, fullname string) error {
 	stmt := `CALL UpdateFullName(?, ?)`
 	_, err := m.DB.Exec(stmt, userID, fullname)
 	return err
 }
+*/
 
 // Cambia el estado de notificaciones
 func (m *ProfileModel) ChangeNotification(userID int) error {
@@ -88,7 +89,6 @@ func (m *ProfileModel) GetProfileByUserId(userID int) (*data.Profile, error) {
 	err = rows.Scan(
 		&p.Username,
 		&p.ProfilePicture,
-		&p.FullName,
 		&p.Biography,
 	)
 	if err != nil {
@@ -119,7 +119,6 @@ func (m *ProfileModel) GetUserByUsername(username string) (*data.Profile, error)
 		&p.UserID,
 		&p.Username,
 		&p.ProfilePicture,
-		&p.FullName,
 		&p.Biography,
 	)
 
