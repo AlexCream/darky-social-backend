@@ -73,7 +73,7 @@ func (app *application) updateUserPassword(w http.ResponseWriter, r *http.Reques
 	}
 
 	decoder := json.NewDecoder(r.Body)
-	var input data.UserPatchRequestBody
+	var input data.PasswordPatchBody
 	err = decoder.Decode(&input)
 
 	// MANEJO DE DECODIFICACIÓN (Usando auxiliar)

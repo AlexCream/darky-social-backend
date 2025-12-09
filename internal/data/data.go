@@ -63,10 +63,13 @@ type TagRequestBody struct {
 
 // estructuras par alos users
 type UserPatchRequestBody struct {
-	Username        string `json:"username,omitempty"`
-	Description     string `json:"description,omitempty"`
-	Password        string `json:"password,omitempty"`
-	PasswordConfirm string `json:"passwordConfirm,omitempty"`
+	Username  string `json:"username,omitempty"`
+	Biography string `json:"biography,omitempty"`
+}
+
+type PasswordPatchBody struct {
+	Password        string `json:"password"`
+	PasswordConfirm string `json:"passwordConfirm"`
 }
 
 type Profile struct {

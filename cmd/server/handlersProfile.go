@@ -81,7 +81,7 @@ func (app *application) updateUserDescription(w http.ResponseWriter, r *http.Req
 		return
 	}
 
-	biography := strings.TrimSpace(inData.Description)
+	biography := strings.TrimSpace(inData.Biography)
 
 	if len(biography) > 500 {
 		app.clientError(w, http.StatusBadRequest, "La descripcion no puede exceder 500 caracteres")
@@ -122,7 +122,7 @@ func (app *application) updateUserUsernameAndDescription(w http.ResponseWriter, 
 	}
 
 	username := strings.TrimSpace(inData.Username)
-	biography := strings.TrimSpace(inData.Description)
+	biography := strings.TrimSpace(inData.Biography)
 
 	if username == "" {
 		app.clientError(w, http.StatusBadRequest, "El nombre del usuario no puede estar vacío")
