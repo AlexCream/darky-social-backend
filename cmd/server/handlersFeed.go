@@ -1,0 +1,46 @@
+package main
+
+import (
+	"net/http"
+	"strconv"
+	"strings"
+
+	"darky.foxowdv.net/internal/data"
+)
+
+func (app *application) getFeedBlogs(w http.ResponseWriter, r *http.Request) {
+	offset, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("off")))
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "offset invalido")
+		return
+	}
+
+	status, arrayIDsPosts, err := app.blog.GetRecentPosts(offset)
+
+	if err != nil {
+		if status {
+			app.clientError(w, http.StatusBadRequest, "error con los parametros de consulta")
+			return
+		}
+		app.serverError(w, err, "error al obtener la lista de IDs de los posts")
+		return
+	}
+
+	if len(arrayIDsPosts) == 0 {
+		app.clientError(w, http.StatusNotFound, "no hay mas posts")
+		return
+	}
+
+	posts, err := app.mongoClient.GetBlogsByIDArray(arrayIDsPosts)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener los posts del feed")
+	}
+
+	response := data.Response{
+		Data: posts,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
