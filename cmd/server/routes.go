@@ -19,11 +19,6 @@ func (app *application) routes() http.Handler {
 	// Dynamic middleware
 	dynamic := alice.New(app.sessionManager.LoadAndSave, app.setJSONContentType)
 
-	// Routes
-
-	// Maestro
-	//router.Handler(http.MethodGet, "/", dynamic.ThenFunc(app.hello))
-
 	// Manejadores para recursos de usuario
 	router.Handler(http.MethodPost, "/api/auth/register", dynamic.ThenFunc(app.registerUser))
 	router.Handler(http.MethodPost, "/api/auth/login", dynamic.ThenFunc(app.loginUser))
@@ -31,10 +26,6 @@ func (app *application) routes() http.Handler {
 
 	router.Handler(http.MethodPatch, "/api/me/password", dynamic.ThenFunc(app.updateUserPassword))
 	//router.Handler(http.MethodPatch, "/api/me/account/verify", dynamic.ThenFunc(app.VerifyEmail))
-
-	/*
-		router.Handler(http.MethodDelete, "/api/users/me",dynamic.ThenFunc(app.deleteUser))
-	*/
 
 	router.Handler(http.MethodGet, "/api/auth/check", dynamic.ThenFunc(app.checkSession))
 	/*
@@ -80,6 +71,13 @@ func (app *application) routes() http.Handler {
 
 	*/
 
+	// Manejadores para los tags
+	router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))
+	router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
+	router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
+	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
+	router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
+
 	//Manejadores para las reacciones a blogs
 	/*
 		router.Handler(http.MethodPost, "/api/blog/:id/me/reaction", dynamic.ThenFunc(app.reactToBlog))
@@ -93,16 +91,6 @@ func (app *application) routes() http.Handler {
 		router.Handler(http.MethodGet, "api/tags/:id/blogs", dynamic.ThenFunc(app.getBlogsByTag))
 		router.Handler(http.MethodGet, "/api/search/blogs", dynamic.ThenFunc(app.searchBlogs))
 	*/
-
-	// Manejadores para los tags
-	router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))
-	router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
-	router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
-	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
-	router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
-
-	//router.Handler(http.MethodPost, "/api/pruebaMongo", dynamic.ThenFunc(app.pruebaMongoDB))
-
 	// Manejadores para los reportes
 	/*
 		router.Handler(http.MethodPost, "/api/blog/:id/report", dynamic.ThenFunc(app.reportBlog))
