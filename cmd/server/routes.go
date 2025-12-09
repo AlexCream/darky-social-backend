@@ -78,6 +78,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
 	router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
 
+	router.Handler(http.MethodGet, "/api/blog", dynamic.ThenFunc(app.getFeedBlogs))
 	//Manejadores para las reacciones a blogs
 	/*
 		router.Handler(http.MethodPost, "/api/blog/:id/me/reaction", dynamic.ThenFunc(app.reactToBlog))
@@ -86,7 +87,7 @@ func (app *application) routes() http.Handler {
 
 	// Manejadores para el sistema de contenido
 	/*
-		router.Handler(http.MethodGet, "/api/blog", dynamic.ThenFunc(app.getFeedBlogs))
+
 		router.Handler(http.MethodGet, "/api/discover", dynamic.ThenFunc(app.getDiscoverBlogs))
 		router.Handler(http.MethodGet, "api/tags/:id/blogs", dynamic.ThenFunc(app.getBlogsByTag))
 		router.Handler(http.MethodGet, "/api/search/blogs", dynamic.ThenFunc(app.searchBlogs))

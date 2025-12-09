@@ -46,14 +46,6 @@ func (m *MongoClient) RealDeleteBlog(blogid string) (*mongo.DeleteResult, error)
 func (m *MongoClient) GetBlogByID(blogid string, blog *data.Blog) error {
 	collection := m.MDB.Database("darky_blogs").Collection("posts")
 
-	// Intentar convertir normalmente
-	/*
-		parsedID, err := bson.ObjectIDFromHex(blogid)
-		if err != nil {
-			return err
-		}*/
-
-	//filter := bson.D{{Key: "_id", Value: blogid}}
 	filter := bson.M{"_id": blogid}
 
 	err := collection.FindOne(context.TODO(), filter).Decode(blog)
@@ -61,6 +53,26 @@ func (m *MongoClient) GetBlogByID(blogid string, blog *data.Blog) error {
 		return err
 	}
 	return nil
+}
+
+func (m *MongoClient) GetBlogsByIDArray(blogid []string) ([]data.Blog, error) {
+	collection := m.MDB.Database("darky_blogs").Collection("posts")
+	var posts []data.Blog
+	filter := bson.M{"_id": bson.M{"$in": blogid}}
+	cursor, err := collection.Find(context.TODO(), filter)
+	if err != nil {
+		return nil, err
+	}
+	defer cursor.Close(context.TODO())
+
+	for cursor.Next(context.TODO()) {
+		var post data.Blog
+		if err := cursor.Decode(&post); err != nil {
+			return nil, err
+		}
+		posts = append(posts, post)
+	}
+	return posts, nil
 }
 
 /*
