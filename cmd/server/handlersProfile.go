@@ -105,6 +105,74 @@ func (app *application) updateUserDescription(w http.ResponseWriter, r *http.Req
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
+func (app *application) updateUserUsernameAndDescription(w http.ResponseWriter, r *http.Request) {
+	userID, err := validateSesion(app, r)
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	var inData data.UserPatchRequestBody
+	err = decoder.Decode(&inData)
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "debe enviarse un cuerpo JSON valido con \"description\" y \"username\"")
+		return
+	}
+
+	username := strings.TrimSpace(inData.Username)
+	biography := strings.TrimSpace(inData.Description)
+
+	if username == "" {
+		app.clientError(w, http.StatusBadRequest, "El nombre del usuario no puede estar vacío")
+		return
+	}
+
+	if len(username) < 5 {
+		app.clientError(w, http.StatusBadRequest, "El nombre de usuario no puede ser menor a 5 caracteres")
+		return
+	}
+
+	if len(username) > 50 {
+		app.clientError(w, http.StatusBadRequest, "El nombre de usuario no puede exceder 50 caracteres")
+		return
+	}
+
+	if len(biography) > 500 {
+		app.clientError(w, http.StatusBadRequest, "La descripcion no puede exceder 500 caracteres")
+		return
+	}
+
+	status, err := app.profile.UpdateUsername(userID, username)
+
+	if err != nil {
+		if status == 1 {
+			app.clientError(w, http.StatusConflict, err.Error())
+		} else {
+			app.serverError(w, err, "error interno del servidor al actualizar el nombre de usuario")
+		}
+		return
+	}
+
+	err = app.profile.UpdateBiography(userID, biography)
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor al actualizar la biografia")
+		return
+	}
+
+	response := data.Response{
+		Data: data.Success{
+			Id:      strconv.Itoa(userID),
+			Message: "Nombre modificado exitosamente a " + username + " y biografia actualizada",
+		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+
+}
+
 func (app *application) updateUserPrivacy(w http.ResponseWriter, r *http.Request) {
 	userID, err := validateSesion(app, r)
 

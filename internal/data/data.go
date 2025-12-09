@@ -65,7 +65,6 @@ type TagRequestBody struct {
 type UserPatchRequestBody struct {
 	Username        string `json:"username,omitempty"`
 	Description     string `json:"description,omitempty"`
-	Fullname        string `json:"fullname,omitempty"`
 	Password        string `json:"password,omitempty"`
 	PasswordConfirm string `json:"passwordConfirm,omitempty"`
 }
