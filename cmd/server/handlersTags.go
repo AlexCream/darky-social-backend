@@ -41,7 +41,7 @@ func (app *application) createTag(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Ahora sí puedes insertarlo
-	tagID, err := app.tags.Insert(tagName)
+	tagID, _, err := app.tags.Insert(tagName)
 	if err != nil {
 		app.serverError(w, err, err.Error())
 		return

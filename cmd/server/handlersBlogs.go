@@ -29,6 +29,27 @@ func (app *application) CrearNuevoBlog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if len(newBlog.Title) < 5 {
+		app.clientError(w, http.StatusBadRequest, "El titulo no puede ser menor a 5 caracteres")
+		return
+	}
+
+	// Process tags: insert if new, get ID and name for all
+	processedTags := make([]string, 0, len(newBlog.Tags))
+	tagIDList := make([]int, 0, len(newBlog.Tags))
+	for _, tag := range newBlog.Tags {
+		tagID, tagName, err := app.tags.Insert(tag) // Insert returns ID and cleaned tagName
+		if err != nil {
+			// Log the error but continue processing other tags, or return an error if tag insertion is critical
+			app.errorLog.Printf("Error inserting or getting tag '%s': %v", tag, err)
+			// Optionally, you could skip this tag or return an error to the client
+			continue
+		}
+		tagIDList = append(tagIDList, tagID)
+		processedTags = append(processedTags, tagName)
+	}
+	newBlog.Tags = processedTags // Update the blog's tags with the cleaned/processed names
+
 	datos := data.Blog{
 		ID:          random24(),
 		AuthorID:    id,
@@ -53,7 +74,7 @@ func (app *application) CrearNuevoBlog(w http.ResponseWriter, r *http.Request) {
 
 	if newblog.Acknowledged {
 
-		app.blog.InsertNewBlog(datos.ID, id)
+		app.blog.InsertNewBlog(datos.ID, id, tagIDList)
 
 		if err != nil {
 			err = nil

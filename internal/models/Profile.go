@@ -17,20 +17,28 @@ type ProfileModel struct {
 
 // Actualiza el nombre de usuario
 func (m *ProfileModel) UpdateUsername(userID int, username string) (int, error) {
-	stmt := `CALL IsUsernameUsed(?)`
-	var exists bool
-	err := m.DB.QueryRow(stmt, username).Scan(&exists)
+	stmt := `SELECT GetUsernameOf(?)`
+	var myUsername string
+	err := m.DB.QueryRow(stmt, userID).Scan(&myUsername)
 
 	if err != nil {
 		return 0, err
 	}
 
-	if exists {
-		return 1, fmt.Errorf("el nombre de usuario ya está en uso")
-	}
+	if myUsername != username {
+		stmt = `CALL IsUsernameUsed(?)`
+		var exists bool
+		err = m.DB.QueryRow(stmt, username).Scan(&exists)
+		if err != nil {
+			return 0, err
+		}
 
-	stmt = `CALL UpdateUsername(?, ?)`
-	_, err = m.DB.Exec(stmt, userID, username)
+		if exists {
+			return 1, fmt.Errorf("el nombre de usuario ya está en uso")
+		}
+		stmt = `CALL UpdateUsername(?, ?)`
+		_, err = m.DB.Exec(stmt, userID, username)
+	}
 	return 1, err
 }
 
