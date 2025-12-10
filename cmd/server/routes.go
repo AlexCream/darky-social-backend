@@ -16,7 +16,7 @@ func (app *application) routes() http.Handler {
 		app.notFound(w)
 	})
 
-	router.ServeFiles("/uploads/*filepath", http.Dir("./uploads"))
+	router.ServeFiles("/api/uploads/*filepath", http.Dir("./uploads"))
 
 	// Dynamic middleware
 	dynamic := alice.New(app.sessionManager.LoadAndSave, app.setJSONContentType)
