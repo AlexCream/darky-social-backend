@@ -88,3 +88,57 @@ func (m *BlogsModel) GetRecentPosts(offset int) (bool, []string, error) {
 	}
 	return true, postsIDs, nil
 }
+
+func (m *BlogsModel) GetBlogsOfUser(userID, offset int) (bool, []string, error) {
+	var postsIDs []string
+	stmt := `CALL GetBlogsOfUser(?,?);`
+	rows, err := m.DB.Query(stmt, userID, offset)
+	if err != nil {
+		return false, postsIDs, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var postID string
+		if err := rows.Scan(&postID); err != nil {
+			return false, postsIDs, err
+		}
+		postsIDs = append(postsIDs, postID)
+	}
+
+	// Check for any error during iteration
+	if err = rows.Err(); err != nil {
+		return false, postsIDs, err
+	}
+	return true, postsIDs, nil
+}
+
+func (m *BlogsModel) GetDraftsOfUser(userID, offset int) (bool, []string, error) {
+	var postsIDs []string
+	stmt := `CALL GetDraftsOfUser(?,?);`
+	rows, err := m.DB.Query(stmt, userID, offset)
+	if err != nil {
+		return false, postsIDs, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var postID string
+		if err := rows.Scan(&postID); err != nil {
+			return false, postsIDs, err
+		}
+		postsIDs = append(postsIDs, postID)
+	}
+
+	// Check for any error during iteration
+	if err = rows.Err(); err != nil {
+		return false, postsIDs, err
+	}
+	return true, postsIDs, nil
+}
+
+func (m *BlogsModel) AddOrUpdateReaction(userID, stars int, postID string) error {
+	stms := `CALL AddOrUpdateReaction(?,?,?);`
+	_, err := m.DB.Exec(stms, userID, postID, stars)
+	return err
+}

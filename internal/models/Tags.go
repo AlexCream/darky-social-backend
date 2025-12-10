@@ -3,6 +3,8 @@ package models
 import (
 	"database/sql"
 	"strings"
+
+	"darky.foxowdv.net/internal/data"
 )
 
 type TagsModel struct {
@@ -31,11 +33,32 @@ func (m *TagsModel) GetIDByName(tagName string) (int, error) {
 	return TagId, nil
 }
 
+//	func (m *TagsModel) GetByOffset(name String, offset int) error {
+//		// EN PROCESO
+//	}
 //
-//func (m *TagsModel) GetByOffset(name String, offset int) error {
-//	// EN PROCESO
-//}
-//
-//func (m *TagsModel) UpdateDescription(TagId int, description String) error {
-//	// EN PROCESO
-//}
+//	func (m *TagsModel) UpdateDescription(TagId int, description String) error {
+//		// EN PROCESO
+//	}
+
+func (m *TagsModel) GetTopTags(tagName string) ([]data.TagData, error) {
+	stmt := `CALL GetTopTags(20,?);`
+	filer := tagName + "%"
+	rows, err := m.DB.Query(stmt, filer)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var tagList []data.TagData
+
+	for rows.Next() {
+		var tag data.TagData
+		if err := rows.Scan(&tag.ID, &tag.TagName, &tag.Used); err != nil {
+			return nil, err
+		}
+		tagList = append(tagList, tag)
+	}
+
+	return tagList, err
+}

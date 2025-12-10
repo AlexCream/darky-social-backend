@@ -132,3 +132,15 @@ func (m *FollowersModel) GetFollowersOf(userID int, page int) ([]data.FollowUser
 
 	return followeds, nil
 }
+
+func (m *FollowersModel) UserFollowUser(MyID int, userID int) (bool, error) {
+	var isFollowing bool
+	query := "SELECT DoUserFollowsUser(?, ?)"
+
+	err := m.DB.QueryRow(query, MyID, userID).Scan(&isFollowing)
+
+	if err != nil {
+		return false, err
+	}
+	return isFollowing, nil
+}

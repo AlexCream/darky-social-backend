@@ -44,3 +44,24 @@ func (app *application) getFeedBlogs(w http.ResponseWriter, r *http.Request) {
 
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
+
+func (app *application) getTags(w http.ResponseWriter, r *http.Request) {
+	tag := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("tag")))
+
+	TagList, err := app.tags.GetTopTags(tag)
+
+	if err != nil {
+		app.serverError(w, err, "error al generar la lista de tags")
+	}
+
+	if TagList == nil {
+		app.clientError(w, http.StatusNotFound, "no hay blogs con tags de este tipo")
+		return
+	}
+
+	respuesta := data.Response{
+		Data: TagList,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &respuesta)
+}
