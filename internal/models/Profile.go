@@ -49,6 +49,13 @@ func (m *ProfileModel) UpdateBiography(userID int, biography string) error {
 	return err
 }
 
+// Update pp
+func (m *ProfileModel) UpdateProfilePicture(userID int, path string) error {
+	stmt := `CALL UpdateProfilepicture(?, ?)`
+	_, err := m.DB.Exec(stmt, userID, path)
+	return err
+}
+
 // Cambia el estado de notificaciones
 func (m *ProfileModel) ChangeNotification(userID int) error {
 	stmt := `CALL UpdateNotifications(?)`
