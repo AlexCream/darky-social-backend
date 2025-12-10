@@ -320,10 +320,19 @@ func (app *application) updateUserPhoto(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	err = app.profile.UpdateBiography(userID, dstPath)
+
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor al actualizar la foto de perfil")
+		return
+	}
+
+
 	// Responder con éxito y ruta relativa
 	response := data.Response{
 		Data: map[string]string{"path": dstPath},
 	}
+
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
