@@ -29,6 +29,23 @@ func (m *BlogsModel) InsertNewBlog(blogID string, authorID int, tagIDList []int)
 	return err
 }
 
+func (m *BlogsModel) InsertNewDraft(blogID string, authorID int, tagIDList []int) error {
+	stmt := `CALL CreateDraft(?,?)`
+	_, err := m.DB.Exec(stmt, blogID, authorID)
+	if err != nil {
+		return err
+	}
+
+	stmt = `INSERT INTO tag_post(tag_id, post_id) VALUES(?,?);`
+	for _, tag := range tagIDList {
+		_, err = m.DB.Exec(stmt, tag, blogID)
+		if err != nil {
+			continue
+		}
+	}
+	return err
+}
+
 func (m *BlogsModel) ChangeBlogVisibility(blogID string, userID int) (bool, int, error) {
 	var authorID int
 	stmt := `SELECT AuthorOf(?);`
