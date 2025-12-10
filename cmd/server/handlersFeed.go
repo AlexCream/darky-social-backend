@@ -33,10 +33,11 @@ func (app *application) getFeedBlogs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	posts, err := app.mongoClient.GetBlogsByIDArray(arrayIDsPosts)
+	posts, err := app.mongoClient.GetBlogsByIDArray2(arrayIDsPosts)
 
 	if err != nil {
 		app.serverError(w, err, "error al obtener los posts del feed")
+		return
 	}
 
 	response := data.Response{
@@ -93,7 +94,7 @@ func (app *application) getBlogsWitTagID(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	posts, err := app.mongoClient.GetBlogsByIDArray(arrayIDsPosts)
+	posts, err := app.mongoClient.GetBlogsByIDArray2(arrayIDsPosts)
 
 	if err != nil {
 		app.serverError(w, err, "error al obtener los posts del feed")

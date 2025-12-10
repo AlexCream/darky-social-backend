@@ -162,6 +162,8 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	blog.Metadata.TotalScore, _ = app.blog.GetBlogScore(blog.ID)
+
 	response := data.Response{
 		Data: blog,
 	}
