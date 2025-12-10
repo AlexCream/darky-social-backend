@@ -5,6 +5,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/julienschmidt/httprouter"
@@ -166,22 +168,96 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
-// eliminar un blog
-// modificar un blog
-// listar borradores del usuario
+func (app *application) getMyPublishedBlogs(w http.ResponseWriter, r *http.Request) {
+	id, err := validateSesion(app, r)
 
-// Manejadores para las reacciones a blogs
-// reaccionar a un blog
-// eliminar reaccion a un blog
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
 
-// Manejadores para el sistema de contenido
-// obtener feed de blogs
-// obtener blogs para descubrir
-// obtener blogs por tag
-// buscar blogs
-// Manejadores para los tags
-// crear tag
-// listar tags;
+	offset, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("off")))
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "offset invalido")
+		return
+	}
+
+	status, arrayIDsPosts, err := app.blog.GetBlogsOfUser(id, offset)
+
+	if err != nil {
+		if status {
+			app.clientError(w, http.StatusBadRequest, "error con los parametros de consulta")
+			return
+		}
+		app.serverError(w, err, "error al obtener la lista de IDs de los posts")
+		return
+	}
+
+	if len(arrayIDsPosts) == 0 {
+		app.clientError(w, http.StatusNotFound, "no hay mas blogs")
+		return
+	}
+
+	posts, err := app.mongoClient.GetBlogsByIDArray(arrayIDsPosts)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener tus blogs")
+	}
+
+	response := data.Response{
+		Data: posts,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) getMyDrafts(w http.ResponseWriter, r *http.Request) {
+	id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	offset, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("off")))
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "offset invalido")
+		return
+	}
+
+	status, arrayIDsPosts, err := app.blog.GetDraftsOfUser(id, offset)
+
+	if err != nil {
+		if status {
+			app.clientError(w, http.StatusBadRequest, "error con los parametros de consulta")
+			return
+		}
+		app.serverError(w, err, "error al obtener la lista de IDs de los posts")
+		return
+	}
+
+	if len(arrayIDsPosts) == 0 {
+		app.clientError(w, http.StatusNotFound, "no hay mas blogs")
+		return
+	}
+
+	posts, err := app.mongoClient.GetBlogsByIDArray(arrayIDsPosts)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener tus blogs")
+	}
+
+	response := data.Response{
+		Data: posts,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+//	router.Handler(http.MethodGet, "/api/me/blog/drafts", dynamic.ThenFunc(app.getMyDrafts))
+
 func random24() string {
 	b := make([]byte, 18) // 18 bytes = 24 chars en base64 sin padding
 	rand.Read(b)

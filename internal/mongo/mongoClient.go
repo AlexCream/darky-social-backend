@@ -55,9 +55,9 @@ func (m *MongoClient) GetBlogByID(blogid string, blog *data.Blog) error {
 	return nil
 }
 
-func (m *MongoClient) GetBlogsByIDArray(blogid []string) ([]data.Blog, error) {
+func (m *MongoClient) GetBlogsByIDArray(blogid []string) ([]data.FeedBody, error) {
 	collection := m.MDB.Database("darky_blogs").Collection("posts")
-	var posts []data.Blog
+	var posts []data.FeedBody
 	filter := bson.M{"_id": bson.M{"$in": blogid}}
 	cursor, err := collection.Find(context.TODO(), filter)
 	if err != nil {
@@ -66,7 +66,7 @@ func (m *MongoClient) GetBlogsByIDArray(blogid []string) ([]data.Blog, error) {
 	defer cursor.Close(context.TODO())
 
 	for cursor.Next(context.TODO()) {
-		var post data.Blog
+		var post data.FeedBody
 		if err := cursor.Decode(&post); err != nil {
 			return nil, err
 		}

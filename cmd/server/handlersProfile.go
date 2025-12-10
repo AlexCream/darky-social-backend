@@ -348,6 +348,20 @@ func (app *application) getUserProfileById(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	id, err = validateSesion(app, r)
+	if err != nil {
+		app.serverError(w, err, "error al validar la sesion del usuario")
+	}
+
+	if id != 0 {
+		profile.FollowedByMe, err = app.follower.UserFollowUser(id, profile.UserID)
+		if err != nil {
+			app.serverError(w, err, "error al obtener si un usuario sigue a otro")
+		}
+	} else {
+		profile.FollowedByMe = false
+	}
+
 	response := data.Response{
 		Data: profile,
 	}
@@ -383,6 +397,7 @@ func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request)
 }
 
 func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.Request) {
+
 	username := strings.TrimSpace(r.URL.Query().Get("username"))
 
 	profile, err := app.profile.GetUserByUsername(username)
@@ -390,6 +405,21 @@ func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.
 	if err != nil {
 		app.serverError(w, err, err.Error())
 		return
+	}
+
+	id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.serverError(w, err, "error al validar la sesion del usuario")
+	}
+
+	if id != 0 {
+		profile.FollowedByMe, err = app.follower.UserFollowUser(id, profile.UserID)
+		if err != nil {
+			app.serverError(w, err, "error al obtener si un usuario sigue a otro")
+		}
+	} else {
+		profile.FollowedByMe = false
 	}
 
 	response := data.Response{

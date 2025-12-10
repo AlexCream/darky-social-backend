@@ -87,16 +87,19 @@ func (m *ProfileModel) GetProfileByUserId(userID int) (*data.Profile, error) {
 	var p data.Profile
 
 	err = rows.Scan(
+		&p.UserID,
 		&p.Username,
 		&p.ProfilePicture,
+		&p.Followers,
+		&p.Rating,
 		&p.Biography,
 		&p.Email,
 	)
+
 	if err != nil {
 		return nil, err
 	}
 
-	p.UserID = userID
 	return &p, nil
 }
 
@@ -120,6 +123,8 @@ func (m *ProfileModel) GetUserByUsername(username string) (*data.Profile, error)
 		&p.UserID,
 		&p.Username,
 		&p.ProfilePicture,
+		&p.Followers,
+		&p.Rating,
 		&p.Biography,
 		&p.Email,
 	)

@@ -78,6 +78,9 @@ type Profile struct {
 	Username       string  `json:"username"`
 	ProfilePicture *string `json:"profilepicture"`
 	Biography      *string `json:"biography"`
+	Followers      int     `json:"followes"`
+	Rating         float32 `json:"rating"`
+	FollowedByMe   bool    `json:"followed_by_me",omitempty`
 }
 
 type NewBlog struct {
@@ -117,4 +120,23 @@ type BlogDates struct {
 type FeedBlogsResponse struct {
 	Total int      `json:"total"`
 	Blogs []string `json:"blogs,omitempty"`
+}
+
+type ReactionBody struct {
+	Stars int `json:"stars"`
+}
+
+type FeedBody struct {
+	// primitive.ObjectID se maneja automáticamente como el _id de Mongo
+	ID          string   `bson:"_id,omitempty" json:"id"`
+	AuthorID    int      `bson:"author_id" json:"author_id"`
+	Title       string   `bson:"title" json:"title"`
+	Description string   `bson:"description" json:"description"`
+	Tags        []string `bson:"tags" json:"tags"`
+}
+
+type TagData struct {
+	ID      int    `json:"id"`
+	TagName string `json:"tag"`
+	Used    int    `json:"published"`
 }
