@@ -320,8 +320,7 @@ func (app *application) updateUserPhoto(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	err = app.profile.UpdateBiography(userID, dstPath)
-
+	err = app.profile.UpdateProfilePicture(userID, dstPath)
 	if err != nil {
 		app.serverError(w, err, "error interno del servidor al actualizar la foto de perfil")
 		return

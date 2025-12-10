@@ -51,7 +51,7 @@ func (m *ProfileModel) UpdateBiography(userID int, biography string) error {
 
 // Update pp
 func (m *ProfileModel) UpdateProfilePicture(userID int, path string) error {
-	stmt := `CALL UpdateProfilepicture(?, ?)`
+	stmt := `CALL UpdateProfilepic(?, ?)`
 	_, err := m.DB.Exec(stmt, userID, path)
 	return err
 }
