@@ -440,3 +440,4 @@ func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.
 
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
+
