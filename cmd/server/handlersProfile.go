@@ -400,7 +400,19 @@ func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.
 
 	username := strings.TrimSpace(r.URL.Query().Get("username"))
 
-	profile, err := app.profile.GetUserByUsername(username)
+	idprofile, err := app.profile.GetUserByUsername(username)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener el identificador del perfil del usuario")
+		return
+	}
+
+	if idprofile == 0 {
+		app.clientError(w, http.StatusNotFound, "este usuario no existe "+username)
+		return
+	}
+
+	profile, err := app.profile.GetProfileByUserId(idprofile)
 
 	if err != nil {
 		app.serverError(w, err, err.Error())

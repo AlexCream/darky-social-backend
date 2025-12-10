@@ -76,11 +76,12 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
 
 	router.Handler(http.MethodGet, "/api/blog", dynamic.ThenFunc(app.getFeedBlogs))
+	router.Handler(http.MethodGet, "/api/feed/tag/:id", dynamic.ThenFunc(app.getBlogsWitTagID))
 
 	router.Handler(http.MethodGet, "/api/me/blog", dynamic.ThenFunc(app.getMyPublishedBlogs))
 	router.Handler(http.MethodGet, "/api/me/drafts", dynamic.ThenFunc(app.getMyDrafts))
 
-	router.Handler(http.MethodPost, "/api/blog/:id/me/reaction", dynamic.ThenFunc(app.reactToBlog))
+	router.Handler(http.MethodPost, "/api/blog/me/reaction/:id", dynamic.ThenFunc(app.reactToBlog))
 
 	router.Handler(http.MethodGet, "/api/feed/tags", dynamic.ThenFunc(app.getTags))
 

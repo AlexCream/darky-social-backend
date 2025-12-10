@@ -66,8 +66,31 @@ func (m *BlogsModel) GetBlogStatusByID(blogID string) (bool, error) {
 
 func (m *BlogsModel) GetRecentPosts(offset int) (bool, []string, error) {
 	var postsIDs []string
-	//stmt := `SELECT PostID FROM Posts WHERE Status = 'public' ORDER BY CreatedAt DESC LIMIT 10 OFFSET ?;`
 	stmt := `CALL GetRecentPosts(?);`
+	rows, err := m.DB.Query(stmt, offset)
+	if err != nil {
+		return false, postsIDs, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var postID string
+		if err := rows.Scan(&postID); err != nil {
+			return false, postsIDs, err
+		}
+		postsIDs = append(postsIDs, postID)
+	}
+
+	// Check for any error during iteration
+	if err = rows.Err(); err != nil {
+		return false, postsIDs, err
+	}
+	return true, postsIDs, nil
+}
+
+func (m *BlogsModel) GetRecentPostsWhitTagID(offset, tagID int) (bool, []string, error) {
+	var postsIDs []string
+	stmt := `CALL GetRecentPostsWhitTagID(?,?);`
 	rows, err := m.DB.Query(stmt, offset)
 	if err != nil {
 		return false, postsIDs, err

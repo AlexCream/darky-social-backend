@@ -103,37 +103,15 @@ func (m *ProfileModel) GetProfileByUserId(userID int) (*data.Profile, error) {
 	return &p, nil
 }
 
-func (m *ProfileModel) GetUserByUsername(username string) (*data.Profile, error) {
-	stmt := `CALL GetProfileByUsername(?)`
-
-	rows, err := m.DB.Query(stmt, username)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	if !rows.Next() {
-		// no existe el usuario o no hay perfil
-		return nil, fmt.Errorf("usuario no encontrado")
-	}
-
-	var p data.Profile
-
-	err = rows.Scan(
-		&p.UserID,
-		&p.Username,
-		&p.ProfilePicture,
-		&p.Followers,
-		&p.Rating,
-		&p.Biography,
-		&p.Email,
-	)
+func (m *ProfileModel) GetUserByUsername(username string) (int, error) {
+	stmt := `SELECT GetUserIDByUsername(?)`
+	var userID int
+	err := m.DB.QueryRow(stmt, username).Scan(&userID)
 
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
-
-	return &p, nil
+	return userID, nil
 }
 
 func (m *ProfileModel) GetUsernameById(userID int) (string, error) {
