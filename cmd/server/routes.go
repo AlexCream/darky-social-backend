@@ -47,7 +47,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodGet, "/api/users/profile", dynamic.ThenFunc(app.getUserProfileByUsername))
 
 	// Manejadores para los recursos de seguidores
-	router.Handler(http.MethodPost, "/api/me/follow/", dynamic.ThenFunc(app.Follow))
+	router.Handler(http.MethodPost, "/api/me/follow/:id", dynamic.ThenFunc(app.Follow))
 	router.Handler(http.MethodDelete, "/api/me/follow/:id", dynamic.ThenFunc(app.UnFollow))
 	router.Handler(http.MethodGet, "/api/users/followers/:id/count", dynamic.ThenFunc(app.countFollowers))
 	router.Handler(http.MethodGet, "/api/users/followeds/:id/count", dynamic.ThenFunc(app.countFolloweds))
