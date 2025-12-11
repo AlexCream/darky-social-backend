@@ -17,7 +17,9 @@ func (app *application) getFeedBlogs(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	status, arrayIDsPosts, err := app.blog.GetRecentPosts(offset)
+	userID, _ := validateSesion(app, r)
+
+	status, arrayIDsPosts, err := app.blog.GetRecentPosts(offset, userID)
 
 	if err != nil {
 		if status {

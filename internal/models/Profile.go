@@ -103,6 +103,35 @@ func (m *ProfileModel) GetProfileByUserId(userID int) (*data.Profile, error) {
 		&p.Biography,
 		&p.Email,
 	)
+	if err != nil {
+		return nil, err
+	}
+
+	return &p, nil
+}
+
+func (m *ProfileModel) GetProfileMeConf(userID int) (*data.ProfileMe, error) {
+	stmt := `CALL GetProfileInfo(?)`
+
+	rows, err := m.DB.Query(stmt, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	if !rows.Next() {
+		// no existe el usuario o no hay perfil
+		return nil, fmt.Errorf("usuario no encontrado")
+	}
+
+	var p data.ProfileMe
+
+	err = rows.Scan(
+		&p.Email,
+		&p.Public,
+		&p.Notifications,
+		&p.ModeView,
+	)
 
 	if err != nil {
 		return nil, err
