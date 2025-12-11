@@ -14,7 +14,7 @@ type MongoClient struct {
 	MDB *mongo.Client
 }
 
-func (m *MongoClient) InsertNewBlog(datos interface{}) (*mongo.InsertOneResult, error) {
+func (m *MongoClient) InsertNewBlog(datos data.Blog) (*mongo.InsertOneResult, error) {
 
 	collection := m.MDB.Database("darky_blogs").Collection("posts")
 
@@ -102,6 +102,7 @@ func (m *MongoClient) GetBlogsByIDArray(blogid []string) ([]data.FeedBody, error
 	return posts, nil
 
 }
+
 func (m *MongoClient) GetBlogsByIDArray2(recentPosts []data.RecentPost) ([]data.FeedBody, error) {
 	targetIDs := make([]string, 0, len(recentPosts))
 	sqlDataMap := make(map[string]data.RecentPost)
@@ -142,6 +143,31 @@ func (m *MongoClient) GetBlogsByIDArray2(recentPosts []data.RecentPost) ([]data.
 	}
 
 	return posts, nil
+}
+
+func (m *MongoClient) UpdateBlog(datos data.Blog) (*mongo.UpdateResult, error) {
+	collection := m.MDB.Database("darky_blogs").Collection("posts")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	update := bson.M{
+		"$set": bson.M{
+			"title":                     datos.Title,
+			"description":               datos.Description,
+			"content_body":              datos.ContentBody,
+			"tags":                      datos.Tags,
+			"metadata.dates.updated_at": time.Now(),
+		},
+	}
+
+	filter := bson.M{"_id": datos.ID, "author_id": datos.AuthorID}
+
+	result, err := collection.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return nil, err
+	}
+
+	return result, err
 }
 
 /*

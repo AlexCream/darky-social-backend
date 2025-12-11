@@ -236,3 +236,32 @@ func (m *BlogsModel) GetMyReactionsTo(blogID string, userID int) (int, error) {
 
 	return stars, err
 }
+
+func (m *BlogsModel) IsAuthorOf(userID int, blogID string) (bool, error) {
+	var creator bool
+	stmt := `SELECT IsAuthorOF(?,?);`
+	err := m.DB.QueryRow(stmt, blogID, userID).Scan(&creator)
+	if err != nil {
+		return false, err
+	}
+
+	return creator, err
+}
+
+func (m *BlogsModel) UpdateTagsOfBlog(tagIDList []int, blogID string) error {
+	stmt := `DELETE FROM tag_post WHERE post_id = ?;`
+	_, err := m.DB.Exec(stmt, blogID)
+
+	if err != nil {
+		return err
+	}
+
+	stmt = `INSERT INTO tag_post(tag_id, post_id) VALUES(?,?);`
+	for _, tag := range tagIDList {
+		_, err = m.DB.Exec(stmt, tag, blogID)
+		if err != nil {
+			continue
+		}
+	}
+	return err
+}

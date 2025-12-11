@@ -400,3 +400,93 @@ func random24() string {
 	rand.Read(b)
 	return base64.RawURLEncoding.EncodeToString(b)
 }
+
+func (app *application) updateBlog(w http.ResponseWriter, r *http.Request) {
+	user_id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	p := httprouter.ParamsFromContext(r.Context())
+	blogID := p.ByName("id")
+
+	// ES EL AUTOR DEL BLOG?
+	creator, err := app.blog.IsAuthorOf(user_id, blogID)
+
+	if err != nil {
+		app.serverError(w, err, "error al validar si es el autor de el blog")
+		return
+	}
+
+	if !creator {
+		app.clientError(w, http.StatusUnauthorized, "No puedes editar blogs que no son tuyos")
+		return
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	var newBlog data.NewBlog
+	err = decoder.Decode(&newBlog)
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "Datos de entrada inválidos")
+		return
+	}
+
+	if len(newBlog.Title) < 5 {
+		app.clientError(w, http.StatusBadRequest, "El titulo no puede ser menor a 5 caracteres")
+		return
+	}
+
+	// Process tags: insert if new, get ID and name for all
+	processedTags := make([]string, 0, len(newBlog.Tags))
+	tagIDList := make([]int, 0, len(newBlog.Tags))
+	for _, tag := range newBlog.Tags {
+		tagID, tagName, err := app.tags.Insert(tag) // Insert returns ID and cleaned tagName
+		if err != nil {
+			// Log the error but continue processing other tags, or return an error if tag insertion is critical
+			app.errorLog.Printf("Error inserting or getting tag '%s': %v", tag, err)
+			// Optionally, you could skip this tag or return an error to the client
+			continue
+		}
+		tagIDList = append(tagIDList, tagID)
+		processedTags = append(processedTags, tagName)
+	}
+	newBlog.Tags = processedTags // Update the blog's tags with the cleaned/processed names
+
+	datos := data.Blog{
+		ID:          blogID,
+		AuthorID:    user_id,
+		Title:       newBlog.Title,
+		Description: newBlog.Description,
+		ContentBody: newBlog.ContentBody,
+		Tags:        newBlog.Tags,
+	}
+
+	update, err := app.mongoClient.UpdateBlog(datos)
+
+	if err != nil {
+		app.serverError(w, err, "error al actualizar el blog en la base de datos")
+		return
+	}
+
+	if update.Acknowledged {
+
+		err = app.blog.UpdateTagsOfBlog(tagIDList, datos.ID)
+
+		if err != nil {
+			app.serverError(w, err, "error al actualizar los tags del blog")
+			return
+		}
+
+		response := data.Response{
+			Data: data.Success{
+				Id:      datos.ID,
+				Message: "Blog actualizado exitosamente",
+			},
+		}
+		app.sendJsonResponse(w, http.StatusCreated, &response)
+	} else {
+		app.serverError(w, err, "Error al actualizar el blog")
+	}
+}
