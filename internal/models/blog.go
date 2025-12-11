@@ -4,6 +4,8 @@ import (
 	"database/sql"
 	"fmt"
 	"net/http"
+
+	"darky.foxowdv.net/internal/data"
 )
 
 type BlogsModel struct {
@@ -12,6 +14,23 @@ type BlogsModel struct {
 
 func (m *BlogsModel) InsertNewBlog(blogID string, authorID int, tagIDList []int) error {
 	stmt := `CALL CreatePost(?,?)`
+	_, err := m.DB.Exec(stmt, blogID, authorID)
+	if err != nil {
+		return err
+	}
+
+	stmt = `INSERT INTO tag_post(tag_id, post_id) VALUES(?,?);`
+	for _, tag := range tagIDList {
+		_, err = m.DB.Exec(stmt, tag, blogID)
+		if err != nil {
+			continue
+		}
+	}
+	return err
+}
+
+func (m *BlogsModel) InsertNewDraft(blogID string, authorID int, tagIDList []int) error {
+	stmt := `CALL CreateDraft(?,?)`
 	_, err := m.DB.Exec(stmt, blogID, authorID)
 	if err != nil {
 		return err
@@ -64,11 +83,85 @@ func (m *BlogsModel) GetBlogStatusByID(blogID string) (bool, error) {
 	return status, nil
 }
 
-func (m *BlogsModel) GetRecentPosts(offset int) (bool, []string, error) {
-	var postsIDs []string
-	//stmt := `SELECT PostID FROM Posts WHERE Status = 'public' ORDER BY CreatedAt DESC LIMIT 10 OFFSET ?;`
-	stmt := `CALL GetRecentPosts(?);`
+func (m *BlogsModel) GetRecentPosts(offset int) (bool, []data.RecentPost, error) {
+	// 1. Inicializamos el slice vacío (no nil)
+	posts := []data.RecentPost{}
+
+	stmt := `CALL GetRecentPosts(?)`
 	rows, err := m.DB.Query(stmt, offset)
+	if err != nil {
+		return false, nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		// 2. Variables temporales para recibir los 3 datos de la BD
+		var id string
+		var rating float32
+		var author string // Ojo: Si el usuario puede ser NULL, usa sql.NullString
+
+		// 3. Escaneamos LOS TRES campos en orden
+		if err := rows.Scan(&id, &rating, &author); err != nil {
+			return false, nil, err
+		}
+
+		// 4. Creamos la estructura y la agregamos a la lista
+		post := data.RecentPost{
+			ID:         id,
+			Rating:     rating,
+			AuthorName: author,
+		}
+		posts = append(posts, post)
+	}
+
+	if err = rows.Err(); err != nil {
+		return false, nil, err
+	}
+
+	return true, posts, nil
+}
+
+func (m *BlogsModel) GetRecentPostsWhitTagID(offset, tagID int) (bool, []data.RecentPost, error) {
+	var posts []data.RecentPost
+
+	stmt := `CALL GetRecentPostsWhitTagID(?,?);`
+	rows, err := m.DB.Query(stmt, offset, tagID)
+	if err != nil {
+		return false, nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		// 2. Variables temporales para recibir los 3 datos de la BD
+		var id string
+		var rating float32
+		var author string // Ojo: Si el usuario puede ser NULL, usa sql.NullString
+
+		// 3. Escaneamos LOS TRES campos en orden
+		if err := rows.Scan(&id, &rating, &author); err != nil {
+			return false, nil, err
+		}
+
+		// 4. Creamos la estructura y la agregamos a la lista
+		post := data.RecentPost{
+			ID:         id,
+			Rating:     rating,
+			AuthorName: author,
+		}
+		posts = append(posts, post)
+	}
+
+	if err = rows.Err(); err != nil {
+		return false, nil, err
+	}
+
+	return true, posts, nil
+}
+
+func (m *BlogsModel) GetBlogsOfUser(userID, offset int) (bool, []string, error) {
+	var postsIDs []string
+	stmt := `CALL GetBlogsOfUser(?,?);`
+	rows, err := m.DB.Query(stmt, userID, offset)
 	if err != nil {
 		return false, postsIDs, err
 	}
@@ -87,4 +180,45 @@ func (m *BlogsModel) GetRecentPosts(offset int) (bool, []string, error) {
 		return false, postsIDs, err
 	}
 	return true, postsIDs, nil
+}
+
+func (m *BlogsModel) GetDraftsOfUser(userID, offset int) (bool, []string, error) {
+	var postsIDs []string
+	stmt := `CALL GetDraftsOfUser(?,?);`
+	rows, err := m.DB.Query(stmt, userID, offset)
+	if err != nil {
+		return false, postsIDs, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var postID string
+		if err := rows.Scan(&postID); err != nil {
+			return false, postsIDs, err
+		}
+		postsIDs = append(postsIDs, postID)
+	}
+
+	// Check for any error during iteration
+	if err = rows.Err(); err != nil {
+		return false, postsIDs, err
+	}
+	return true, postsIDs, nil
+}
+
+func (m *BlogsModel) AddOrUpdateReaction(userID, stars int, postID string) error {
+	stms := `CALL AddOrUpdateReaction(?,?,?);`
+	_, err := m.DB.Exec(stms, userID, postID, stars)
+	return err
+}
+
+func (m *BlogsModel) GetBlogScore(blogID string) (float32, error) {
+	var stars float32
+	stmt := `SELECT GetBlogScore(?);`
+	err := m.DB.QueryRow(stmt, blogID).Scan(&stars)
+	if err != nil {
+		return 0, err
+	}
+
+	return stars, err
 }

@@ -320,10 +320,18 @@ func (app *application) updateUserPhoto(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
+	err = app.profile.UpdateProfilePicture(userID, dstPath)
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor al actualizar la foto de perfil")
+		return
+	}
+
+
 	// Responder con éxito y ruta relativa
 	response := data.Response{
 		Data: map[string]string{"path": dstPath},
 	}
+
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
@@ -346,6 +354,20 @@ func (app *application) getUserProfileById(w http.ResponseWriter, r *http.Reques
 	if err != nil {
 		app.serverError(w, err, err.Error())
 		return
+	}
+
+	id, err = validateSesion(app, r)
+	if err != nil {
+		app.serverError(w, err, "error al validar la sesion del usuario")
+	}
+
+	if id != 0 {
+		profile.FollowedByMe, err = app.follower.UserFollowUser(id, profile.UserID)
+		if err != nil {
+			app.serverError(w, err, "error al obtener si un usuario sigue a otro")
+		}
+	} else {
+		profile.FollowedByMe = false
 	}
 
 	response := data.Response{
@@ -383,13 +405,41 @@ func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request)
 }
 
 func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.Request) {
+
 	username := strings.TrimSpace(r.URL.Query().Get("username"))
 
-	profile, err := app.profile.GetUserByUsername(username)
+	idprofile, err := app.profile.GetUserByUsername(username)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener el identificador del perfil del usuario")
+		return
+	}
+
+	if idprofile == 0 {
+		app.clientError(w, http.StatusNotFound, "este usuario no existe "+username)
+		return
+	}
+
+	profile, err := app.profile.GetProfileByUserId(idprofile)
 
 	if err != nil {
 		app.serverError(w, err, err.Error())
 		return
+	}
+
+	id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.serverError(w, err, "error al validar la sesion del usuario")
+	}
+
+	if id != 0 {
+		profile.FollowedByMe, err = app.follower.UserFollowUser(id, profile.UserID)
+		if err != nil {
+			app.serverError(w, err, "error al obtener si un usuario sigue a otro")
+		}
+	} else {
+		profile.FollowedByMe = false
 	}
 
 	response := data.Response{
@@ -398,3 +448,4 @@ func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.
 
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
+

@@ -52,26 +52,94 @@ func (m *MongoClient) GetBlogByID(blogid string, blog *data.Blog) error {
 	if err != nil {
 		return err
 	}
+
+	update := bson.M{
+		"$inc": bson.M{
+			"metadata.views": 1,
+		},
+	}
+
+	_, err = collection.UpdateOne(context.TODO(), filter, update)
+	if err != nil {
+		return err
+	}
+
 	return nil
 }
 
-func (m *MongoClient) GetBlogsByIDArray(blogid []string) ([]data.Blog, error) {
+func (m *MongoClient) GetBlogsByIDArray(blogid []string) ([]data.FeedBody, error) {
+
 	collection := m.MDB.Database("darky_blogs").Collection("posts")
-	var posts []data.Blog
+
+	var posts []data.FeedBody
+
 	filter := bson.M{"_id": bson.M{"$in": blogid}}
+
+	cursor, err := collection.Find(context.TODO(), filter)
+
+	if err != nil {
+
+		return nil, err
+
+	}
+
+	defer cursor.Close(context.TODO())
+
+	for cursor.Next(context.TODO()) {
+
+		var post data.FeedBody
+
+		if err := cursor.Decode(&post); err != nil {
+
+			return nil, err
+
+		}
+
+		posts = append(posts, post)
+
+	}
+
+	return posts, nil
+
+}
+func (m *MongoClient) GetBlogsByIDArray2(recentPosts []data.RecentPost) ([]data.FeedBody, error) {
+	targetIDs := make([]string, 0, len(recentPosts))
+	sqlDataMap := make(map[string]data.RecentPost)
+
+	for _, p := range recentPosts {
+		targetIDs = append(targetIDs, p.ID)
+		sqlDataMap[p.ID] = p
+	}
+
+	collection := m.MDB.Database("darky_blogs").Collection("posts")
+
+	filter := bson.M{"_id": bson.M{"$in": targetIDs}}
+
 	cursor, err := collection.Find(context.TODO(), filter)
 	if err != nil {
 		return nil, err
 	}
 	defer cursor.Close(context.TODO())
 
+	posts := make([]data.FeedBody, 0, len(recentPosts))
+
 	for cursor.Next(context.TODO()) {
-		var post data.Blog
+		var post data.FeedBody
 		if err := cursor.Decode(&post); err != nil {
 			return nil, err
 		}
+		if sqlInfo, found := sqlDataMap[post.ID]; found {
+			post.Stars = sqlInfo.Rating
+			post.AuthorName = sqlInfo.AuthorName
+		}
+
 		posts = append(posts, post)
 	}
+
+	if err := cursor.Err(); err != nil {
+		return nil, err
+	}
+
 	return posts, nil
 }
 

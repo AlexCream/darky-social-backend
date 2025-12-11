@@ -5,6 +5,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"strconv"
+	"strings"
 	"time"
 
 	"github.com/julienschmidt/httprouter"
@@ -14,6 +16,92 @@ import (
 
 // crear un blog
 func (app *application) CrearNuevoBlog(w http.ResponseWriter, r *http.Request) {
+	id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	decoder := json.NewDecoder(r.Body)
+	var newBlog data.NewBlog
+	err = decoder.Decode(&newBlog)
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "Datos de entrada inválidos")
+		return
+	}
+
+	if len(newBlog.Title) < 5 {
+		app.clientError(w, http.StatusBadRequest, "El titulo no puede ser menor a 5 caracteres")
+		return
+	}
+
+	// Process tags: insert if new, get ID and name for all
+	processedTags := make([]string, 0, len(newBlog.Tags))
+	tagIDList := make([]int, 0, len(newBlog.Tags))
+	for _, tag := range newBlog.Tags {
+		tagID, tagName, err := app.tags.Insert(tag) // Insert returns ID and cleaned tagName
+		if err != nil {
+			// Log the error but continue processing other tags, or return an error if tag insertion is critical
+			app.errorLog.Printf("Error inserting or getting tag '%s': %v", tag, err)
+			// Optionally, you could skip this tag or return an error to the client
+			continue
+		}
+		tagIDList = append(tagIDList, tagID)
+		processedTags = append(processedTags, tagName)
+	}
+	newBlog.Tags = processedTags // Update the blog's tags with the cleaned/processed names
+
+	datos := data.Blog{
+		ID:          random24(),
+		AuthorID:    id,
+		Title:       newBlog.Title,
+		Description: newBlog.Description,
+		ContentBody: newBlog.ContentBody,
+		Tags:        newBlog.Tags,
+		State:       true,
+		Metadata: data.BlogMetadata{
+			Views:        0,
+			TotalScore:   0,
+			TotalReports: 0,
+			Dates: data.BlogDates{
+				PublishedAt: time.Now(),
+				CreatedAt:   time.Now(),
+				UpdatedAt:   time.Now(),
+			},
+		},
+	}
+
+	newblog, err := app.mongoClient.InsertNewBlog(datos)
+
+	if newblog.Acknowledged {
+
+		app.blog.InsertNewBlog(datos.ID, id, tagIDList)
+
+		if err != nil {
+			err = nil
+			app.serverError(w, err, "Error al insertar el blog en la base de datos")
+			_, err := app.mongoClient.RealDeleteBlog(datos.ID)
+
+			if err != nil {
+				app.serverError(w, err, "Error al eliminar el blog de MongoDB tras fallo en SQL")
+			}
+			return
+		}
+
+		response := data.Response{
+			Data: data.Success{
+				Id:      datos.ID,
+				Message: "Blog creado exitosamente",
+			},
+		}
+		app.sendJsonResponse(w, http.StatusCreated, &response)
+	} else {
+		app.serverError(w, err, "Error al crear el blog")
+	}
+}
+
+func (app *application) CrearNuevoDraft(w http.ResponseWriter, r *http.Request) {
 	id, err := validateSesion(app, r)
 
 	if err != nil {
@@ -74,7 +162,7 @@ func (app *application) CrearNuevoBlog(w http.ResponseWriter, r *http.Request) {
 
 	if newblog.Acknowledged {
 
-		app.blog.InsertNewBlog(datos.ID, id, tagIDList)
+		app.blog.InsertNewDraft(datos.ID, id, tagIDList)
 
 		if err != nil {
 			err = nil
@@ -160,28 +248,104 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	blog.Metadata.TotalScore, _ = app.blog.GetBlogScore(blog.ID)
+
 	response := data.Response{
 		Data: blog,
 	}
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
-// eliminar un blog
-// modificar un blog
-// listar borradores del usuario
+func (app *application) getMyPublishedBlogs(w http.ResponseWriter, r *http.Request) {
+	id, err := validateSesion(app, r)
 
-// Manejadores para las reacciones a blogs
-// reaccionar a un blog
-// eliminar reaccion a un blog
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
 
-// Manejadores para el sistema de contenido
-// obtener feed de blogs
-// obtener blogs para descubrir
-// obtener blogs por tag
-// buscar blogs
-// Manejadores para los tags
-// crear tag
-// listar tags;
+	offset, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("off")))
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "offset invalido")
+		return
+	}
+
+	status, arrayIDsPosts, err := app.blog.GetBlogsOfUser(id, offset)
+
+	if err != nil {
+		if status {
+			app.clientError(w, http.StatusBadRequest, "error con los parametros de consulta")
+			return
+		}
+		app.serverError(w, err, "error al obtener la lista de IDs de los posts")
+		return
+	}
+
+	if len(arrayIDsPosts) == 0 {
+		app.clientError(w, http.StatusNotFound, "no hay mas blogs")
+		return
+	}
+
+	posts, err := app.mongoClient.GetBlogsByIDArray(arrayIDsPosts)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener tus blogs")
+	}
+
+	response := data.Response{
+		Data: posts,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) getMyDrafts(w http.ResponseWriter, r *http.Request) {
+	id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	offset, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("off")))
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "offset invalido")
+		return
+	}
+
+	status, arrayIDsPosts, err := app.blog.GetDraftsOfUser(id, offset)
+
+	if err != nil {
+		if status {
+			app.clientError(w, http.StatusBadRequest, "error con los parametros de consulta")
+			return
+		}
+		app.serverError(w, err, "error al obtener la lista de IDs de los posts")
+		return
+	}
+
+	if len(arrayIDsPosts) == 0 {
+		app.clientError(w, http.StatusNotFound, "no hay mas blogs")
+		return
+	}
+
+	posts, err := app.mongoClient.GetBlogsByIDArray(arrayIDsPosts)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener tus blogs")
+	}
+
+	response := data.Response{
+		Data: posts,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+//	router.Handler(http.MethodGet, "/api/me/blog/drafts", dynamic.ThenFunc(app.getMyDrafts))
+
 func random24() string {
 	b := make([]byte, 18) // 18 bytes = 24 chars en base64 sin padding
 	rand.Read(b)

@@ -49,6 +49,13 @@ func (m *ProfileModel) UpdateBiography(userID int, biography string) error {
 	return err
 }
 
+// Update pp
+func (m *ProfileModel) UpdateProfilePicture(userID int, path string) error {
+	stmt := `CALL UpdateProfilepic(?, ?)`
+	_, err := m.DB.Exec(stmt, userID, path)
+	return err
+}
+
 // Cambia el estado de notificaciones
 func (m *ProfileModel) ChangeNotification(userID int) error {
 	stmt := `CALL UpdateNotifications(?)`
@@ -87,39 +94,11 @@ func (m *ProfileModel) GetProfileByUserId(userID int) (*data.Profile, error) {
 	var p data.Profile
 
 	err = rows.Scan(
-		&p.Username,
-		&p.ProfilePicture,
-		&p.Biography,
-		&p.Email,
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	p.UserID = userID
-	return &p, nil
-}
-
-func (m *ProfileModel) GetUserByUsername(username string) (*data.Profile, error) {
-	stmt := `CALL GetProfileByUsername(?)`
-
-	rows, err := m.DB.Query(stmt, username)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	if !rows.Next() {
-		// no existe el usuario o no hay perfil
-		return nil, fmt.Errorf("usuario no encontrado")
-	}
-
-	var p data.Profile
-
-	err = rows.Scan(
 		&p.UserID,
 		&p.Username,
 		&p.ProfilePicture,
+		&p.Followers,
+		&p.Rating,
 		&p.Biography,
 		&p.Email,
 	)
@@ -129,6 +108,17 @@ func (m *ProfileModel) GetUserByUsername(username string) (*data.Profile, error)
 	}
 
 	return &p, nil
+}
+
+func (m *ProfileModel) GetUserByUsername(username string) (int, error) {
+	stmt := `SELECT GetUserIDByUsername(?)`
+	var userID int
+	err := m.DB.QueryRow(stmt, username).Scan(&userID)
+
+	if err != nil {
+		return 0, err
+	}
+	return userID, nil
 }
 
 func (m *ProfileModel) GetUsernameById(userID int) (string, error) {

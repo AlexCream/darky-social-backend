@@ -1,7 +1,6 @@
 package main
 
 import (
-	"encoding/json"
 	"net/http"
 	"strconv"
 
@@ -23,24 +22,21 @@ func (app *application) Follow(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	decoder := json.NewDecoder(r.Body)
-	var inData data.FollowRequestBody
-	if err := decoder.Decode(&inData); err != nil {
-		app.clientError(w, http.StatusBadRequest, "Cuerpo JSON inválido")
+	p := httprouter.ParamsFromContext(r.Context())
+	idStr := p.ByName("id")
+
+	followedID, err := strconv.Atoi(idStr)
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
 		return
 	}
 
-	if inData.UserID == 0 {
-		app.clientError(w, http.StatusBadRequest, "El cuerpo debe incluir userID")
-		return
-	}
-
-	if inData.UserID == followsID {
+	if followedID == followsID {
 		app.clientError(w, http.StatusBadRequest, "No puedes seguirte a ti mismo")
 		return
 	}
 
-	exito, err := app.follower.InsertFollow(followsID, inData.UserID)
+	exito, err := app.follower.InsertFollow(followsID, followedID)
 	if err != nil {
 		app.serverError(w, err, "Error interno del servidor")
 		return
