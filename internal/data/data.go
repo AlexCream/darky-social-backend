@@ -78,7 +78,8 @@ type Profile struct {
 	Username       string  `json:"username"`
 	ProfilePicture *string `json:"profilepicture"`
 	Biography      *string `json:"biography"`
-	Followers      int     `json:"followes"`
+	Followeds      int     `json:"followeds"`
+	Following      int     `json:"following"`
 	Rating         float32 `json:"rating"`
 	FollowedByMe   bool    `json:"followed_by_me",omitempty`
 }
