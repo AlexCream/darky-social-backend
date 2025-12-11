@@ -15,5 +15,39 @@ curl -v -k -H "Content-Type: application/json" http://127.0.0.1:50604/api/auth/l
 curl -v -k -H "Content-Type: application/json" --cookie "session=3P0iawg6NX3CZoNs0aoiEj5iARdIr_AwQIu98yQ-MtY" https://darky.blog/api/auth/check -X GET 
 
 /api/users/profile
-curl -v -k -H "Content-Type: application/json" --cookie "session=3P0iawg6NX3CZoNs0aoiEj5iARdIr_AwQIu98yQ-MtY" https://darky.blog/api/users/profile?name=foxow -X GET 
+curl -v -k -H "Content-Type: application/json" --cookie "session=B7RS7XCX_Q2ScEd_5aG2r2cFSEZhBVAh8MhOMCWaJpc" https://darky.blog/api/users/profile?username=sims3 -X GET
 
+
+
+
+
+<!-- obtener perfil de usuario -->
+curl -k -H "Content-Type: application/json" --cookie "session=B7RS7XCX_Q2ScEd_5aG2r2cFSEZhBVAh8MhOMCWaJpc" https://darky.blog/api/users/profile?username=sims3 -X GET
+
+<!-- registro -->
+curl -k -v -X POST https://db-host/api/auth/register -H "Content-Type: application/json" -d '{"email": "QA_TestFinal@test.com", "password": "password123", "passwordConfirm": "password123", "username": "QA_Final"}'
+
+<!-- login -->
+curl -k -v -c cookies.txt -X POST https://db-host/api/auth/login -H "Content-Type: application/json" -d '{"email": "QA_TestFinal@test.com", "password": "password123"}'
+
+<!-- login fallido -->
+curl -k -v -X POST https://db-host/api/auth/login -H "Content-Type: application/json" -d '{"email": "QA_TestFinal@test.com", "password": "asdfgerfdsve"}'
+
+<!-- crear post -->
+curl -k -v -b cookies.txt -X POST https://db-host/api/blog -H "Content-Type: application/json" -d '{"title": "Blog de Prueba QA", "description": "Este es un post creado desde la terminal para validar el backend", "content_body": "<h1>Hola Mundo</h1><p>Contenido HTML de prueba.</p>", "tags": ["QA", "Testing"]}'
+
+<!-- obtener posts con paginacion -->
+curl -k -v -b cookies.txt -X GET "https://db-host/api/blog?offset=0"
+
+<!-- seguir a un usuario -->
+curl -k -v -b cookies.txt -X POST https://db-host/api/me/follow/11 -H "Content-Type: application/json" -d '{}'
+
+<!-- dejar de seguir a un usuario -->
+curl -k -v -b cookies.txt -X DELETE https://db-host/api/me/follow/11
+
+
+
+
+
+<!--  -->
+<!-- -v para ver detalles completos -->
