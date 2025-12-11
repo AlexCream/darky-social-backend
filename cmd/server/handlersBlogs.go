@@ -300,6 +300,51 @@ func (app *application) getMyPublishedBlogs(w http.ResponseWriter, r *http.Reque
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
+func (app *application) getPublishedBlogsOf(w http.ResponseWriter, r *http.Request) {
+	p := httprouter.ParamsFromContext(r.Context())
+	id, err := strconv.Atoi(p.ByName("id"))
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "el parametro debe ser el id del usuario")
+		return
+	}
+
+	offset, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("off")))
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "offset invalido")
+		return
+	}
+
+	status, arrayIDsPosts, err := app.blog.GetBlogsOfUser(id, offset)
+
+	if err != nil {
+		if status {
+			app.clientError(w, http.StatusBadRequest, "error con los parametros de consulta")
+			return
+		}
+		app.serverError(w, err, "error al obtener la lista de IDs de los posts")
+		return
+	}
+
+	if len(arrayIDsPosts) == 0 {
+		app.clientError(w, http.StatusNotFound, "no hay mas blogs")
+		return
+	}
+
+	posts, err := app.mongoClient.GetBlogsByIDArray(arrayIDsPosts)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener tus blogs")
+	}
+
+	response := data.Response{
+		Data: posts,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
 func (app *application) getMyDrafts(w http.ResponseWriter, r *http.Request) {
 	id, err := validateSesion(app, r)
 
