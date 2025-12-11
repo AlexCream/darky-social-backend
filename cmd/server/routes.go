@@ -45,6 +45,7 @@ func (app *application) routes() http.Handler {
 
 	// Manejadroes para consular perfil
 	router.Handler(http.MethodGet, "/api/me/profile", dynamic.ThenFunc(app.getUserProfileMe))
+	router.Handler(http.MethodGet, "/api/me/profile/:id", dynamic.ThenFunc(app.getUserProfileById))
 	router.Handler(http.MethodGet, "/api/users/blogs/:id", dynamic.ThenFunc(app.getPublishedBlogsOf))
 	router.Handler(http.MethodGet, "/api/me/blogs/:id", dynamic.ThenFunc(app.getMyPublishedBlogs))
 	router.Handler(http.MethodGet, "/api/users/profile", dynamic.ThenFunc(app.getUserProfileByUsername))
