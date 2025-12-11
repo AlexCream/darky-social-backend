@@ -108,6 +108,7 @@ type Blog struct {
 	ContentBody string       `bson:"content_body" json:"content_body"`
 	Tags        []string     `bson:"tags" json:"tags"`
 	State       bool         `bson:"status" json:"status"`
+	Reaction    int          `bson:"reactions" json:"myreaction",omitempty`
 	Metadata    BlogMetadata `bson:"metadata" json:"metadata"`
 }
 

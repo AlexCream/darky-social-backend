@@ -248,6 +248,10 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	id, _ := validateSesion(app, r)
+
+	blog.Reaction, _ = app.blog.GetMyReactionsTo(blog.ID, id)
+
 	blog.Metadata.TotalScore, _ = app.blog.GetBlogScore(blog.ID)
 
 	response := data.Response{

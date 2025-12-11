@@ -80,7 +80,9 @@ func (app *application) getBlogsWitTagID(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	status, arrayIDsPosts, err := app.blog.GetRecentPostsWhitTagID(offset, TagID)
+	userID, _ := validateSesion(app, r)
+
+	status, arrayIDsPosts, err := app.blog.GetRecentPostsWhitTagID(offset, TagID, userID)
 
 	if err != nil {
 		if status {

@@ -123,11 +123,11 @@ func (m *BlogsModel) GetRecentPosts(offset, userID int) (bool, []data.RecentPost
 	return true, posts, nil
 }
 
-func (m *BlogsModel) GetRecentPostsWhitTagID(offset, tagID int) (bool, []data.RecentPost, error) {
+func (m *BlogsModel) GetRecentPostsWhitTagID(offset, tagID, userID int) (bool, []data.RecentPost, error) {
 	var posts []data.RecentPost
 
-	stmt := `CALL GetRecentPostsWhitTagID(?,?);`
-	rows, err := m.DB.Query(stmt, offset, tagID)
+	stmt := `CALL GetRecentPostsWhitTagID(?,?,?);`
+	rows, err := m.DB.Query(stmt, offset, tagID, userID)
 	if err != nil {
 		return false, nil, err
 	}
@@ -138,9 +138,9 @@ func (m *BlogsModel) GetRecentPostsWhitTagID(offset, tagID int) (bool, []data.Re
 		var id string
 		var rating float32
 		var author string // Ojo: Si el usuario puede ser NULL, usa sql.NullString
-
+		var reaction int
 		// 3. Escaneamos LOS TRES campos en orden
-		if err := rows.Scan(&id, &rating, &author); err != nil {
+		if err := rows.Scan(&id, &rating, &author, &reaction); err != nil {
 			return false, nil, err
 		}
 
@@ -149,6 +149,7 @@ func (m *BlogsModel) GetRecentPostsWhitTagID(offset, tagID int) (bool, []data.Re
 			ID:         id,
 			Rating:     rating,
 			AuthorName: author,
+			MyReaction: reaction,
 		}
 		posts = append(posts, post)
 	}
@@ -218,6 +219,17 @@ func (m *BlogsModel) GetBlogScore(blogID string) (float32, error) {
 	var stars float32
 	stmt := `SELECT GetBlogScore(?);`
 	err := m.DB.QueryRow(stmt, blogID).Scan(&stars)
+	if err != nil {
+		return 0, err
+	}
+
+	return stars, err
+}
+
+func (m *BlogsModel) GetMyReactionsTo(blogID string, userID int) (int, error) {
+	var stars int
+	stmt := `SELECT GetMyReactionTo(?,?);`
+	err := m.DB.QueryRow(stmt, blogID, userID).Scan(&stars)
 	if err != nil {
 		return 0, err
 	}
