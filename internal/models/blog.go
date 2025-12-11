@@ -240,7 +240,7 @@ func (m *BlogsModel) GetMyReactionsTo(blogID string, userID int) (int, error) {
 func (m *BlogsModel) IsAuthorOf(userID int, blogID string) (bool, error) {
 	var creator bool
 	stmt := `SELECT IsAuthorOF(?,?);`
-	err := m.DB.QueryRow(stmt, blogID, userID).Scan(&creator)
+	err := m.DB.QueryRow(stmt, userID, blogID).Scan(&creator)
 	if err != nil {
 		return false, err
 	}
