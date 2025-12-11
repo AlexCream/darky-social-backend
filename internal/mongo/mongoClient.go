@@ -131,6 +131,7 @@ func (m *MongoClient) GetBlogsByIDArray2(recentPosts []data.RecentPost) ([]data.
 		if sqlInfo, found := sqlDataMap[post.ID]; found {
 			post.Stars = sqlInfo.Rating
 			post.AuthorName = sqlInfo.AuthorName
+			post.MyReaction = sqlInfo.MyReaction
 		}
 
 		posts = append(posts, post)
