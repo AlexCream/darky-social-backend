@@ -326,7 +326,6 @@ func (app *application) updateUserPhoto(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-
 	// Responder con éxito y ruta relativa
 	response := data.Response{
 		Data: map[string]string{"path": dstPath},
@@ -449,3 +448,23 @@ func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
+func (app *application) GetProfileMeConf(w http.ResponseWriter, r *http.Request) {
+	userID, err := validateSesion(app, r)
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	profile, err := app.profile.GetProfileMeConf(userID)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener la configuracion del perfil")
+		return
+	}
+
+	response := data.Response{
+		Data: profile,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}

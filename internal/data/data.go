@@ -81,7 +81,14 @@ type Profile struct {
 	Followeds      int     `json:"followeds"`
 	Following      int     `json:"following"`
 	Rating         float32 `json:"rating"`
-	FollowedByMe   bool    `json:"followed_by_me",omitempty`
+	FollowedByMe   bool    `json:"followed_by_me", omitempty`
+}
+
+type ProfileMe struct {
+	Email         string `json:"email"`
+	Notifications bool   `json:"notifications"`
+	Public        bool   `json:"public"`
+	ModeView      bool   `json:"modeview"`
 }
 
 type NewBlog struct {
@@ -135,6 +142,7 @@ type FeedBody struct {
 	Title       string   `bson:"title" json:"title"`
 	Description string   `bson:"description" json:"description"`
 	Stars       float32  `bson:"stars" json:"stars"`
+	MyReaction  int      `bson:"myreaction" json:"myreaction"`
 	Tags        []string `bson:"tags" json:"tags"`
 }
 
@@ -148,4 +156,5 @@ type RecentPost struct {
 	ID         string
 	Rating     float32
 	AuthorName string
+	MyReaction int
 }

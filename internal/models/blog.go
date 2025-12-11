@@ -83,12 +83,12 @@ func (m *BlogsModel) GetBlogStatusByID(blogID string) (bool, error) {
 	return status, nil
 }
 
-func (m *BlogsModel) GetRecentPosts(offset int) (bool, []data.RecentPost, error) {
+func (m *BlogsModel) GetRecentPosts(offset, userID int) (bool, []data.RecentPost, error) {
 	// 1. Inicializamos el slice vacío (no nil)
 	posts := []data.RecentPost{}
 
-	stmt := `CALL GetRecentPosts(?)`
-	rows, err := m.DB.Query(stmt, offset)
+	stmt := `CALL GetRecentPosts(?,?)`
+	rows, err := m.DB.Query(stmt, offset, userID)
 	if err != nil {
 		return false, nil, err
 	}
@@ -99,9 +99,10 @@ func (m *BlogsModel) GetRecentPosts(offset int) (bool, []data.RecentPost, error)
 		var id string
 		var rating float32
 		var author string // Ojo: Si el usuario puede ser NULL, usa sql.NullString
+		var reaction int
 
 		// 3. Escaneamos LOS TRES campos en orden
-		if err := rows.Scan(&id, &rating, &author); err != nil {
+		if err := rows.Scan(&id, &rating, &author, &reaction); err != nil {
 			return false, nil, err
 		}
 
@@ -110,6 +111,7 @@ func (m *BlogsModel) GetRecentPosts(offset int) (bool, []data.RecentPost, error)
 			ID:         id,
 			Rating:     rating,
 			AuthorName: author,
+			MyReaction: reaction,
 		}
 		posts = append(posts, post)
 	}
