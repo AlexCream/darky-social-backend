@@ -5,7 +5,6 @@ import (
 	"time"
 
 	"darky.foxowdv.net/internal/data"
-	"go.mongodb.org/mongo-driver/bson/primitive"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
 )
@@ -31,14 +30,8 @@ func (m *MongoClient) RealDeleteBlog(blogid string) (*mongo.DeleteResult, error)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 
-	// Convertir el string del ObjectID a primitive.ObjectID
-	objID, err := primitive.ObjectIDFromHex(blogid)
-	if err != nil {
-		return nil, err
-	}
-
 	// Crear filtro por _id
-	filter := bson.M{"_id": objID}
+	filter := bson.M{"_id": blogid}
 
 	return collection.DeleteOne(ctx, filter)
 }

@@ -225,13 +225,8 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 	status, err := app.blog.GetBlogStatusByID(idStr)
 
 	if err != nil {
-		if status {
-			app.clientError(w, http.StatusNotFound, "El blog no existe")
-			return
-		} else {
-			app.serverError(w, err, "Error al obtener el estado del blog")
-			return
-		}
+		app.clientError(w, http.StatusNotFound, "El blog no existe")
+		return
 	}
 
 	if !status {
@@ -486,6 +481,57 @@ func (app *application) updateBlog(w http.ResponseWriter, r *http.Request) {
 			},
 		}
 		app.sendJsonResponse(w, http.StatusCreated, &response)
+	} else {
+		app.serverError(w, err, "Error al actualizar el blog")
+	}
+}
+
+func (app *application) deleteBlog(w http.ResponseWriter, r *http.Request) {
+	user_id, err := validateSesion(app, r)
+
+	if err != nil {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+		return
+	}
+
+	p := httprouter.ParamsFromContext(r.Context())
+	blogID := p.ByName("id")
+
+	// ES EL AUTOR DEL BLOG?
+	creator, err := app.blog.IsAuthorOf(user_id, blogID)
+
+	if err != nil {
+		app.serverError(w, err, "error al validar si es el autor de el blog")
+		return
+	}
+
+	if !creator {
+		app.clientError(w, http.StatusUnauthorized, "No puedes editar blogs que no son tuyos")
+		return
+	}
+
+	delete, err := app.mongoClient.RealDeleteBlog(blogID)
+
+	if err != nil {
+		app.serverError(w, err, "error al eliminar el blog en la base de datos consulte al equipo de IT de darky")
+		return
+	}
+
+	if delete.Acknowledged {
+
+		err = app.blog.DeleteBlog(blogID)
+
+		if err != nil {
+			app.serverError(w, err, "error al eliminar el blog en la base de datos consulte al equipo de IT de darky")
+			return
+		}
+		response := data.Response{
+			Data: data.Success{
+				Id:      blogID,
+				Message: "Blog eliminado exitosamente",
+			},
+		}
+		app.sendJsonResponse(w, http.StatusOK, &response)
 	} else {
 		app.serverError(w, err, "Error al actualizar el blog")
 	}

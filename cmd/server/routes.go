@@ -73,7 +73,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodPatch, "/api/post/:id/publish", dynamic.ThenFunc(app.ChangeBlogVisibility))
 
 	router.Handler(http.MethodPut, "/api/blog/:id", dynamic.ThenFunc(app.updateBlog))
-	//router.Handler(http.MethodDelete, "/api/blog/:id", dynamic.ThenFunc(app.deleteBlog))
+	router.Handler(http.MethodDelete, "/api/blog/:id", dynamic.ThenFunc(app.deleteBlog))
 
 	// Manejadores para los tags
 	router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))

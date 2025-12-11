@@ -265,3 +265,9 @@ func (m *BlogsModel) UpdateTagsOfBlog(tagIDList []int, blogID string) error {
 	}
 	return err
 }
+
+func (m *BlogsModel) DeleteBlog(blogID string) error {
+	stmt := `CALL RealDeleteBlog(?);`
+	_, err := m.DB.Exec(stmt, blogID)
+	return err
+}
