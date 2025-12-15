@@ -230,8 +230,20 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !status {
-		app.clientError(w, http.StatusUnauthorized, "El blog no está publicado")
-		return
+		id, err := validateSesion(app, r)
+		if err != nil {
+			app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+			return
+		}
+		creator, err := app.blog.IsAuthorOf(id, idStr)
+		if err != nil {
+			app.serverError(w, err, "error al validar si es el autor de el blog")
+			return
+		}
+		if !creator {
+			app.clientError(w, http.StatusUnauthorized, "El blog no está publicado")
+			return
+		}
 	}
 
 	var blog = data.Blog{}
