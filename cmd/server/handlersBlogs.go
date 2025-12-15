@@ -363,7 +363,7 @@ func (app *application) getMyDrafts(w http.ResponseWriter, r *http.Request) {
 
 	if err != nil {
 		if status {
-			app.clientError(w, http.StatusBadRequest, "error con los parametros de consulta")
+			app.clientError(w, http.StatusBadRequest, "error el offset es invalido")
 			return
 		}
 		app.serverError(w, err, "error al obtener la lista de IDs de los posts")
