@@ -7,6 +7,7 @@ import (
 	"darky.foxowdv.net/internal/data"
 	"go.mongodb.org/mongo-driver/v2/bson"
 	"go.mongodb.org/mongo-driver/v2/mongo"
+	"go.mongodb.org/mongo-driver/v2/mongo/options"
 )
 
 type MongoClient struct {
@@ -107,9 +108,14 @@ func (m *MongoClient) GetBlogsByIDArray2(recentPosts []data.RecentPost) ([]data.
 
 	collection := m.MDB.Database("darky_blogs").Collection("posts")
 
+	opts := options.Find().
+		SetSort(bson.D{
+			{"metadata.dates.published_at", -1}, // -1 = DESC (más recientes primero)
+		})
+
 	filter := bson.M{"_id": bson.M{"$in": targetIDs}}
 
-	cursor, err := collection.Find(context.TODO(), filter)
+	cursor, err := collection.Find(context.TODO(), filter, opts)
 	if err != nil {
 		return nil, err
 	}
