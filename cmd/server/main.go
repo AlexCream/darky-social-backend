@@ -36,6 +36,7 @@ type application struct {
 	tags     *models.TagsModel
 	profile  *models.ProfileModel
 	blog     *models.BlogsModel
+	bookmark *models.BookmarkModel
 
 	mongoClient *mongoDB.MongoClient
 
@@ -135,6 +136,7 @@ func main() {
 		tags:     &models.TagsModel{DB: db},
 		profile:  &models.ProfileModel{DB: db},
 		blog:     &models.BlogsModel{DB: db},
+		bookmark: &models.BookmarkModel{DB: db},
 
 		mongoClient: &mongoDB.MongoClient{MDB: monClient},
 
