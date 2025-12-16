@@ -379,13 +379,13 @@ func (app *application) getUserProfileById(w http.ResponseWriter, r *http.Reques
 func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request) {
 	id, err := validateSesion(app, r)
 
-	if err != nil {
-		app.serverError(w, err, "error al validar la sesion del usuario")
+	if id == 0 {
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
 		return
 	}
 
-	if id == 0 {
-		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
+	if err != nil {
+		app.serverError(w, err, "error al validar la sesion del usuario")
 		return
 	}
 
@@ -487,7 +487,7 @@ func (app *application) getUsersLikeUsername(w http.ResponseWriter, r *http.Requ
 	profile, err := app.profile.GetProfilesByUsername(username, id)
 
 	if err != nil {
-		app.serverError(w, err, "error al hacer la busqueda de los usuario")
+		app.serverError(w, err, "error al hacer la busqueda de los usuarios")
 		return
 	}
 

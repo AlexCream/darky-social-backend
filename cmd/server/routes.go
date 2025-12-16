@@ -82,6 +82,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodGet, "/api/feed", dynamic.ThenFunc(app.getFeedBlogs))
 	router.Handler(http.MethodGet, "/api/feed/tag/:id", dynamic.ThenFunc(app.getBlogsWitTagID))
 	router.Handler(http.MethodGet, "/api/feed/tags", dynamic.ThenFunc(app.getTags))
+	router.Handler(http.MethodGet, "/api/feed/followeds", dynamic.ThenFunc(app.GetBlogsOfFolloweds))
 
 	// Manejadores para obtener mis blogs
 	router.Handler(http.MethodGet, "/api/me/blog", dynamic.ThenFunc(app.getMyPublishedBlogs))
@@ -90,7 +91,7 @@ func (app *application) routes() http.Handler {
 	// Manejador para las reacciones
 	router.Handler(http.MethodPost, "/api/blog/me/reaction/:id", dynamic.ThenFunc(app.reactToBlog))
 
-	router.Handler(http.MethodPost, "/api/boookmark/me/:id", dynamic.ThenFunc(app.addBookmark))
+	router.Handler(http.MethodPost, "/api/bookmark/me/:id", dynamic.ThenFunc(app.addBookmark))
 	router.Handler(http.MethodGet, "/api/bookmark/me", dynamic.ThenFunc(app.getBookmarks))
 	router.Handler(http.MethodDelete, "/api/bookmark/me/:id", dynamic.ThenFunc(app.deleteBookmark))
 
