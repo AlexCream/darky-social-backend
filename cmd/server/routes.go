@@ -91,7 +91,7 @@ func (app *application) routes() http.Handler {
 	// Manejador para las reacciones
 	router.Handler(http.MethodPost, "/api/blog/me/reaction/:id", dynamic.ThenFunc(app.reactToBlog))
 
-	router.Handler(http.MethodPost, "/api/boookmark/me/:id", dynamic.ThenFunc(app.addBookmark))
+	router.Handler(http.MethodPost, "/api/bookmark/me/:id", dynamic.ThenFunc(app.addBookmark))
 	router.Handler(http.MethodGet, "/api/bookmark/me", dynamic.ThenFunc(app.getBookmarks))
 	router.Handler(http.MethodDelete, "/api/bookmark/me/:id", dynamic.ThenFunc(app.deleteBookmark))
 

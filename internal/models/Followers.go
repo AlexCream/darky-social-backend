@@ -147,7 +147,7 @@ func (m *FollowersModel) UserFollowUser(MyID int, userID int) (bool, error) {
 
 func (m *FollowersModel) GetBlogsOfFolloweds(userID, offset int) ([]data.RecentPost, error) {
 	posts := []data.RecentPost{}
-	stmt := `CALL GetBlogsOfUser(?,?);`
+	stmt := `CALL GetBlogsOfFolloweds(?,?);`
 	rows, err := m.DB.Query(stmt, userID, offset)
 	if err != nil {
 		return nil, err

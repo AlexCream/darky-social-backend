@@ -188,8 +188,6 @@ func (app *application) CrearNuevoDraft(w http.ResponseWriter, r *http.Request) 
 }
 
 func (app *application) ChangeBlogVisibility(w http.ResponseWriter, r *http.Request) {
-	p := httprouter.ParamsFromContext(r.Context())
-	idStr := p.ByName("id")
 
 	userID, err := validateSesion(app, r)
 
@@ -197,6 +195,9 @@ func (app *application) ChangeBlogVisibility(w http.ResponseWriter, r *http.Requ
 		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
 		return
 	}
+
+	p := httprouter.ParamsFromContext(r.Context())
+	idStr := p.ByName("id")
 
 	succes, codigo, err := app.blog.ChangeBlogVisibility(idStr, userID)
 
@@ -246,12 +247,12 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		creator, err := app.blog.IsAuthorOf(id, idStr)
-		if err != nil {
-			app.serverError(w, err, "error al validar si es el autor de el blog")
-			return
-		}
 		if !creator {
 			app.clientError(w, http.StatusUnauthorized, "El blog no está publicado")
+			return
+		}
+		if err != nil {
+			app.serverError(w, err, "error al validar si es el autor de el blog")
 			return
 		}
 	}

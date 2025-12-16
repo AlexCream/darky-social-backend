@@ -487,7 +487,7 @@ func (app *application) getUsersLikeUsername(w http.ResponseWriter, r *http.Requ
 	profile, err := app.profile.GetProfilesByUsername(username, id)
 
 	if err != nil {
-		app.serverError(w, err, "error al hacer la busqueda de los usuario")
+		app.serverError(w, err, "error al hacer la busqueda de los usuarios")
 		return
 	}
 
