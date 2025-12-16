@@ -43,12 +43,13 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodPatch, "/api/me/profile/notifications", dynamic.ThenFunc(app.updateUserNotifications))
 	router.Handler(http.MethodPut, "/api/me/profile", dynamic.ThenFunc(app.updateUserUsernameAndDescription))
 
-	// Manejadroes para consular perfil
+	// Manejadroes para consultar perfil
+	router.Handler(http.MethodGet, "/api/users", dynamic.ThenFunc(app.getUsersLikeUsername))
 	router.Handler(http.MethodGet, "/api/me/profile", dynamic.ThenFunc(app.getUserProfileMe))
 	router.Handler(http.MethodGet, "/api/users/profile/:id", dynamic.ThenFunc(app.getUserProfileById))
 	router.Handler(http.MethodGet, "/api/me/conf", dynamic.ThenFunc(app.GetProfileMeConf))
 	router.Handler(http.MethodGet, "/api/users/blogs/:id", dynamic.ThenFunc(app.getPublishedBlogsOf))
-	router.Handler(http.MethodGet, "/api/me/blogs/:id", dynamic.ThenFunc(app.getMyPublishedBlogs))
+	router.Handler(http.MethodGet, "/api/me/blogs", dynamic.ThenFunc(app.getMyPublishedBlogs))
 	router.Handler(http.MethodGet, "/api/users/profile", dynamic.ThenFunc(app.getUserProfileByUsername))
 
 	// Manejadores para los recursos de seguidores
@@ -75,19 +76,12 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodPut, "/api/blog/:id", dynamic.ThenFunc(app.updateBlog))
 	router.Handler(http.MethodDelete, "/api/blog/:id", dynamic.ThenFunc(app.deleteBlog))
 
-	// Manejadores para los tags
-	router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))
-	router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
-	router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
-	router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
-	router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
-
 	// Manejadores para el contenido
+	router.Handler(http.MethodGet, "/api/blog", dynamic.ThenFunc(app.getBlogsByName))
 	router.Handler(http.MethodGet, "/api/blog/:id", dynamic.ThenFunc(app.getBlog))
 	router.Handler(http.MethodGet, "/api/feed", dynamic.ThenFunc(app.getFeedBlogs))
 	router.Handler(http.MethodGet, "/api/feed/tag/:id", dynamic.ThenFunc(app.getBlogsWitTagID))
 	router.Handler(http.MethodGet, "/api/feed/tags", dynamic.ThenFunc(app.getTags))
-	//router.Handler(http.MethodGet, "/api/search/blogs", dynamic.ThenFunc(app.searchBlogs))
 
 	// Manejadores para obtener mis blogs
 	router.Handler(http.MethodGet, "/api/me/blog", dynamic.ThenFunc(app.getMyPublishedBlogs))
@@ -95,6 +89,10 @@ func (app *application) routes() http.Handler {
 
 	// Manejador para las reacciones
 	router.Handler(http.MethodPost, "/api/blog/me/reaction/:id", dynamic.ThenFunc(app.reactToBlog))
+
+	router.Handler(http.MethodPost, "/api/boookmark/me/:id", dynamic.ThenFunc(app.addBookmark))
+	router.Handler(http.MethodGet, "/api/bookmark/me", dynamic.ThenFunc(app.getBookmarks))
+	router.Handler(http.MethodDelete, "/api/bookmark/me/:id", dynamic.ThenFunc(app.deleteBookmark))
 
 	/*
 		// Manejadores para los reportes

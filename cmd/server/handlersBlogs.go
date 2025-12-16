@@ -178,7 +178,7 @@ func (app *application) CrearNuevoDraft(w http.ResponseWriter, r *http.Request) 
 		response := data.Response{
 			Data: data.Success{
 				Id:      datos.ID,
-				Message: "Blog creado exitosamente",
+				Message: "Borrador creado exitosamente",
 			},
 		}
 		app.sendJsonResponse(w, http.StatusCreated, &response)
@@ -209,10 +209,20 @@ func (app *application) ChangeBlogVisibility(w http.ResponseWriter, r *http.Requ
 		app.clientError(w, codigo, "Error al cambiar la visibilidad del blog")
 		return
 	}
+
+	status, _ := app.blog.GetBlogStatusByID(idStr)
+
+	err = app.mongoClient.SetBlogStatus(status, idStr)
+
+	if err != nil {
+		app.serverError(w, err, "Error al actualizar el status del blog en nosql")
+		return
+	}
+
 	response := data.Response{
 		Data: data.Success{
 			Id:      idStr,
-			Message: "Visibilidad del blog cambiada exitosamente",
+			Message: "Visibilidad del blog cambiada exitosamente a " + strconv.FormatBool(status),
 		},
 	}
 	app.sendJsonResponse(w, codigo, &response)
@@ -229,8 +239,8 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	id, err := validateSesion(app, r)
 	if !status {
-		id, err := validateSesion(app, r)
 		if err != nil {
 			app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
 			return
@@ -255,8 +265,6 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	id, _ := validateSesion(app, r)
-
 	blog.Reaction, _ = app.blog.GetMyReactionsTo(blog.ID, id)
 
 	blog.Metadata.TotalScore, _ = app.blog.GetBlogScore(blog.ID)
@@ -270,7 +278,7 @@ func (app *application) getBlog(w http.ResponseWriter, r *http.Request) {
 func (app *application) getMyPublishedBlogs(w http.ResponseWriter, r *http.Request) {
 	id, err := validateSesion(app, r)
 
-	if err != nil {
+	if err != nil || id == 0 {
 		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
 		return
 	}
@@ -547,4 +555,44 @@ func (app *application) deleteBlog(w http.ResponseWriter, r *http.Request) {
 	} else {
 		app.serverError(w, err, "Error al actualizar el blog")
 	}
+}
+
+func (app *application) getBlogsByName(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+
+	title := strings.TrimSpace(q.Get("title"))
+
+	offsetStr := q.Get("off")
+	offset, err := strconv.Atoi(offsetStr)
+
+	if err != nil || offset < 0 {
+		app.clientError(w, http.StatusBadRequest, "offset inválido "+strconv.Itoa(offset))
+		return
+	}
+
+	if title == "" {
+		app.clientError(w, http.StatusBadRequest, "la búsqueda no puede estar vacía")
+		return
+	}
+
+	var blog = []data.PostByTitle{}
+
+	err = app.mongoClient.GetBlogsByTitle(title, offset, &blog)
+
+	if err != nil {
+		app.serverError(w, err, "Error al buscar blogs con el titulo "+title+" en mongoDB")
+		return
+	}
+
+	if len(blog) < 1 {
+		app.clientError(w, http.StatusNotFound, "no hay blogs con este titulo o parecidos")
+		return
+	}
+
+	app.blog.SetAuthorOfBlogs(&blog)
+
+	response := data.Response{
+		Data: blog,
+	}
+	app.sendJsonResponse(w, http.StatusOK, &response)
 }

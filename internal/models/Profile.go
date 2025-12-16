@@ -161,3 +161,42 @@ func (m *ProfileModel) GetUsernameById(userID int) (string, error) {
 	}
 	return username, nil
 }
+
+func (m *ProfileModel) GetProfilesByUsername(username string, my_user_id int) ([]data.SmallProfileByUsername, error) {
+	stmt := `CALL SearchUsersByUsername(?,?)`
+
+	rows, err := m.DB.Query(stmt, username, my_user_id)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var profiles []data.SmallProfileByUsername
+
+	for rows.Next() {
+		var p data.SmallProfileByUsername
+
+		err := rows.Scan(
+			&p.ID,
+			&p.Username,
+			&p.ProfilePicture,
+			&p.FollowedByMe,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		profiles = append(profiles, p)
+	}
+
+	// error al iterar
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	if len(profiles) == 0 {
+		return nil, fmt.Errorf("no se encontraron usuarios con este nombre de usuario")
+	}
+
+	return profiles, nil
+}
