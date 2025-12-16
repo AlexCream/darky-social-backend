@@ -89,3 +89,11 @@ func (app *application) sendJsonResponse(w http.ResponseWriter, statusCode int, 
 	w.WriteHeader(statusCode)
 	w.Write(jsonData)
 }
+
+func validateSesion(app *application, r *http.Request) (int, error) {
+	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
+	if userID == 0 {
+		return 0, fmt.Errorf("sesion no iniciada")
+	}
+	return userID, nil
+}

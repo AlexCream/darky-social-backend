@@ -81,7 +81,6 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodGet, "/api/feed", dynamic.ThenFunc(app.getFeedBlogs))
 	router.Handler(http.MethodGet, "/api/feed/tag/:id", dynamic.ThenFunc(app.getBlogsWitTagID))
 	router.Handler(http.MethodGet, "/api/feed/tags", dynamic.ThenFunc(app.getTags))
-	//router.Handler(http.MethodGet, "/api/search/blogs", dynamic.ThenFunc(app.searchBlogs))
 
 	// Manejadores para obtener mis blogs
 	router.Handler(http.MethodGet, "/api/me/blog", dynamic.ThenFunc(app.getMyPublishedBlogs))
@@ -106,12 +105,6 @@ func (app *application) routes() http.Handler {
 			router.Handler(http.MethodGet, "/api/user/me/notifications", dynamic.ThenFunc(app.listNotifications))
 			router.Handler(http.MethodPatch, "/api/user/me/notifications/:id/read", dynamic.ThenFunc(app.markNotificationAsRead))
 			router.Handler(http.MethodPatch, "/api/user/me/notifications/read", dynamic.ThenFunc(app.markAllNotificationsAsRead))
-		// Manejadores para los tags
-			router.Handler(http.MethodPost, "/api/admin/tags", dynamic.ThenFunc(app.createTag))
-			router.Handler(http.MethodGet, "/api/admin/tags", dynamic.ThenFunc(app.listTags))
-			router.Handler(http.MethodGet, "/api/admin/tags/:id", dynamic.ThenFunc(app.getTag))
-			router.Handler(http.MethodDelete, "/api/admin/tags/:id", dynamic.ThenFunc(app.deleteTag))
-			router.Handler(http.MethodPut, "/api/admin/tags/:id", dynamic.ThenFunc(app.updateTagDescription))
 	*/
 
 	standard := alice.New(app.recoverPanic, app.logRequest, secureHeaders)
