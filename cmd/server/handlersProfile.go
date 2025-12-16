@@ -473,3 +473,32 @@ func (app *application) GetProfileMeConf(w http.ResponseWriter, r *http.Request)
 
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
+
+func (app *application) getUsersLikeUsername(w http.ResponseWriter, r *http.Request) {
+	id, err := validateSesion(app, r)
+
+	username := strings.TrimSpace(r.URL.Query().Get("username"))
+
+	if username == "" {
+		app.clientError(w, http.StatusBadRequest, "no se proporciono un nombre de usuario para hacer la busqueda")
+		return
+	}
+
+	profile, err := app.profile.GetProfilesByUsername(username, id)
+
+	if err != nil {
+		app.serverError(w, err, "error al hacer la busqueda de los usuario")
+		return
+	}
+
+	if len(profile) < 1 {
+		app.clientError(w, http.StatusNotFound, "no existen usuarios con este nombre "+username)
+		return
+	}
+
+	response := data.Response{
+		Data: profile,
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}

@@ -100,8 +100,7 @@ type NewBlog struct {
 
 type Blog struct {
 	// primitive.ObjectID se maneja automáticamente como el _id de Mongo
-	ID string `bson:"_id,omitempty" json:"id"`
-
+	ID          string       `bson:"_id,omitempty" json:"id"`
 	AuthorID    int          `bson:"author_id" json:"author_id"`
 	Title       string       `bson:"title" json:"title"`
 	Description string       `bson:"description" json:"description"`
@@ -172,4 +171,11 @@ type PostByTitle struct {
 
 type NewBlogScore struct {
 	Stars float32 `bson:"stars" json:"stars"`
+}
+
+type SmallProfileByUsername struct {
+	ID             int     `json:"id"`
+	Username       string  `json:"authorname"`
+	ProfilePicture *string `json:"profilepicture"`
+	FollowedByMe   bool    `json:"followed_by_me"`
 }

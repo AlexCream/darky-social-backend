@@ -43,7 +43,8 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodPatch, "/api/me/profile/notifications", dynamic.ThenFunc(app.updateUserNotifications))
 	router.Handler(http.MethodPut, "/api/me/profile", dynamic.ThenFunc(app.updateUserUsernameAndDescription))
 
-	// Manejadroes para consular perfil
+	// Manejadroes para consultar perfil
+	router.Handler(http.MethodGet, "/api/users", dynamic.ThenFunc(app.getUsersLikeUsername))
 	router.Handler(http.MethodGet, "/api/me/profile", dynamic.ThenFunc(app.getUserProfileMe))
 	router.Handler(http.MethodGet, "/api/users/profile/:id", dynamic.ThenFunc(app.getUserProfileById))
 	router.Handler(http.MethodGet, "/api/me/conf", dynamic.ThenFunc(app.GetProfileMeConf))
