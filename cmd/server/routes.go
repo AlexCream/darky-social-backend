@@ -82,6 +82,7 @@ func (app *application) routes() http.Handler {
 	router.Handler(http.MethodGet, "/api/feed", dynamic.ThenFunc(app.getFeedBlogs))
 	router.Handler(http.MethodGet, "/api/feed/tag/:id", dynamic.ThenFunc(app.getBlogsWitTagID))
 	router.Handler(http.MethodGet, "/api/feed/tags", dynamic.ThenFunc(app.getTags))
+	router.Handler(http.MethodGet, "/api/feed/followeds", dynamic.ThenFunc(app.GetBlogsOfFolloweds))
 
 	// Manejadores para obtener mis blogs
 	router.Handler(http.MethodGet, "/api/me/blog", dynamic.ThenFunc(app.getMyPublishedBlogs))

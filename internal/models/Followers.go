@@ -144,3 +144,40 @@ func (m *FollowersModel) UserFollowUser(MyID int, userID int) (bool, error) {
 	}
 	return isFollowing, nil
 }
+
+func (m *FollowersModel) GetBlogsOfFolloweds(userID, offset int) ([]data.RecentPost, error) {
+	posts := []data.RecentPost{}
+	stmt := `CALL GetDraftsOfUser(?,?);`
+	rows, err := m.DB.Query(stmt, userID, offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var id string
+		var rating float32
+		var author string
+		var reaction int
+		var favorite bool
+
+		if err := rows.Scan(&id, &rating, &author, &reaction, &favorite); err != nil {
+			return nil, err
+		}
+
+		post := data.RecentPost{
+			ID:         id,
+			Rating:     rating,
+			AuthorName: author,
+			MyReaction: reaction,
+			Favorite:   favorite,
+		}
+		posts = append(posts, post)
+	}
+
+	if err = rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}

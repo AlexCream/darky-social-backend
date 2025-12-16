@@ -14,7 +14,7 @@ func (app *application) loginUser(w http.ResponseWriter, r *http.Request) {
 	err := decoder.Decode(&inData)
 
 	if err != nil {
-		app.serverError(w, err, "Datos de entrada inválidos")
+		app.clientError(w, http.StatusBadRequest, "Datos de entrada inválidos")
 		return
 	}
 

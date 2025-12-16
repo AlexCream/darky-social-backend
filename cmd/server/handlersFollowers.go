@@ -3,6 +3,7 @@ package main
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"darky.foxowdv.net/internal/data"
 	"github.com/julienschmidt/httprouter"
@@ -334,7 +335,7 @@ func (app *application) ListFollowedsMe(w http.ResponseWriter, r *http.Request) 
 	}
 
 	// Leer ?page=x
-	pageStr := r.URL.Query().Get("page")
+	pageStr := r.URL.Query().Get("off")
 	page := 0
 	if pageStr != "" {
 		if p, err := strconv.Atoi(pageStr); err == nil {
@@ -365,6 +366,46 @@ func (app *application) ListFollowedsMe(w http.ResponseWriter, r *http.Request) 
 			Total: total,
 			Users: users,
 		},
+	}
+
+	app.sendJsonResponse(w, http.StatusOK, &response)
+}
+
+func (app *application) GetBlogsOfFolloweds(w http.ResponseWriter, r *http.Request) {
+	userID, _ := validateSesion(app, r)
+
+	if userID == 0 {
+		app.clientError(w, http.StatusUnauthorized, "no haz iniciado sesion")
+		return
+	}
+
+	offset, err := strconv.Atoi(strings.TrimSpace(r.URL.Query().Get("off")))
+
+	if err != nil {
+		app.clientError(w, http.StatusBadRequest, "offset invalido")
+		return
+	}
+
+	blogs, err := app.follower.GetBlogsOfFolloweds(userID, offset)
+
+	if len(blogs) == 0 {
+		app.clientError(w, http.StatusNotFound, "no hay mas blogs")
+		return
+	}
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener la lista de IDs de los posts")
+		return
+	}
+
+	posts, err := app.mongoClient.GetBlogsByIDArray(blogs)
+
+	if err != nil {
+		app.serverError(w, err, "error al obtener los blogs de tus seguidos")
+	}
+
+	response := data.Response{
+		Data: posts,
 	}
 
 	app.sendJsonResponse(w, http.StatusOK, &response)
