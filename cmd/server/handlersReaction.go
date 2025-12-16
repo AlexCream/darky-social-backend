@@ -33,7 +33,7 @@ func (app *application) reactToBlog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	err = app.blog.AddOrUpdateReaction(myID, inData.Stars, postID)
+	score, err := app.blog.AddOrUpdateReaction(myID, inData.Stars, postID)
 
 	if err != nil {
 		app.serverError(w, err, "Error interno del servidor al postear la reaccion")
@@ -41,8 +41,8 @@ func (app *application) reactToBlog(w http.ResponseWriter, r *http.Request) {
 	}
 
 	response := data.Response{
-		Data: data.Success{
-			Message: "Reaccion exitosa",
+		Data: data.NewBlogScore{
+			Stars: score,
 		},
 	}
 

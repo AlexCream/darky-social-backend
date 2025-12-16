@@ -84,34 +84,32 @@ func (m *BlogsModel) GetBlogStatusByID(blogID string) (bool, error) {
 }
 
 func (m *BlogsModel) GetRecentPosts(offset, userID int) (bool, []data.RecentPost, error) {
-	// 1. Inicializamos el slice vacío (no nil)
 	posts := []data.RecentPost{}
 
-	stmt := `CALL GetRecentPosts(?,?)`
-	rows, err := m.DB.Query(stmt, offset, userID)
+	stmt := `CALL GetFeedOfUser(?,?);`
+	rows, err := m.DB.Query(stmt, userID, offset)
 	if err != nil {
 		return false, nil, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		// 2. Variables temporales para recibir los 3 datos de la BD
 		var id string
 		var rating float32
-		var author string // Ojo: Si el usuario puede ser NULL, usa sql.NullString
+		var author string
 		var reaction int
+		var favorite bool
 
-		// 3. Escaneamos LOS TRES campos en orden
-		if err := rows.Scan(&id, &rating, &author, &reaction); err != nil {
+		if err := rows.Scan(&id, &rating, &author, &reaction, &favorite); err != nil {
 			return false, nil, err
 		}
 
-		// 4. Creamos la estructura y la agregamos a la lista
 		post := data.RecentPost{
 			ID:         id,
 			Rating:     rating,
 			AuthorName: author,
 			MyReaction: reaction,
+			Favorite:   favorite,
 		}
 		posts = append(posts, post)
 	}
@@ -134,22 +132,22 @@ func (m *BlogsModel) GetRecentPostsWhitTagID(offset, tagID, userID int) (bool, [
 	defer rows.Close()
 
 	for rows.Next() {
-		// 2. Variables temporales para recibir los 3 datos de la BD
 		var id string
 		var rating float32
-		var author string // Ojo: Si el usuario puede ser NULL, usa sql.NullString
+		var author string
 		var reaction int
-		// 3. Escaneamos LOS TRES campos en orden
-		if err := rows.Scan(&id, &rating, &author, &reaction); err != nil {
+		var favorite bool
+
+		if err := rows.Scan(&id, &rating, &author, &reaction, &favorite); err != nil {
 			return false, nil, err
 		}
 
-		// 4. Creamos la estructura y la agregamos a la lista
 		post := data.RecentPost{
 			ID:         id,
 			Rating:     rating,
 			AuthorName: author,
 			MyReaction: reaction,
+			Favorite:   favorite,
 		}
 		posts = append(posts, post)
 	}
@@ -161,58 +159,94 @@ func (m *BlogsModel) GetRecentPostsWhitTagID(offset, tagID, userID int) (bool, [
 	return true, posts, nil
 }
 
-func (m *BlogsModel) GetBlogsOfUser(userID, offset int) (bool, []string, error) {
-	var postsIDs []string
+func (m *BlogsModel) GetBlogsOfUser(userID, offset int) (bool, []data.RecentPost, error) {
+	posts := []data.RecentPost{}
 	stmt := `CALL GetBlogsOfUser(?,?);`
 	rows, err := m.DB.Query(stmt, userID, offset)
 	if err != nil {
-		return false, postsIDs, err
+		return false, nil, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var postID string
-		if err := rows.Scan(&postID); err != nil {
-			return false, postsIDs, err
+		var id string
+		var rating float32
+		var author string
+		var reaction int
+		var favorite bool
+
+		if err := rows.Scan(&id, &rating, &author, &reaction, &favorite); err != nil {
+			return false, nil, err
 		}
-		postsIDs = append(postsIDs, postID)
+
+		post := data.RecentPost{
+			ID:         id,
+			Rating:     rating,
+			AuthorName: author,
+			MyReaction: reaction,
+			Favorite:   favorite,
+		}
+		posts = append(posts, post)
 	}
 
-	// Check for any error during iteration
 	if err = rows.Err(); err != nil {
-		return false, postsIDs, err
+		return false, nil, err
 	}
-	return true, postsIDs, nil
+
+	return true, posts, nil
 }
 
-func (m *BlogsModel) GetDraftsOfUser(userID, offset int) (bool, []string, error) {
-	var postsIDs []string
+func (m *BlogsModel) GetDraftsOfUser(userID, offset int) (bool, []data.RecentPost, error) {
+	posts := []data.RecentPost{}
 	stmt := `CALL GetDraftsOfUser(?,?);`
 	rows, err := m.DB.Query(stmt, userID, offset)
 	if err != nil {
-		return false, postsIDs, err
+		return false, nil, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var postID string
-		if err := rows.Scan(&postID); err != nil {
-			return false, postsIDs, err
+		var id string
+		var rating float32
+		var author string
+		var reaction int
+		var favorite bool
+
+		if err := rows.Scan(&id, &rating, &author, &reaction, &favorite); err != nil {
+			return false, nil, err
 		}
-		postsIDs = append(postsIDs, postID)
+
+		post := data.RecentPost{
+			ID:         id,
+			Rating:     rating,
+			AuthorName: author,
+			MyReaction: reaction,
+			Favorite:   favorite,
+		}
+		posts = append(posts, post)
 	}
 
-	// Check for any error during iteration
 	if err = rows.Err(); err != nil {
-		return false, postsIDs, err
+		return false, nil, err
 	}
-	return true, postsIDs, nil
+
+	return true, posts, nil
 }
 
-func (m *BlogsModel) AddOrUpdateReaction(userID, stars int, postID string) error {
-	stms := `CALL AddOrUpdateReaction(?,?,?);`
-	_, err := m.DB.Exec(stms, userID, postID, stars)
-	return err
+func (m *BlogsModel) AddOrUpdateReaction(userID, stars int, postID string) (float32, error) {
+
+	stmt := `CALL AddOrUpdateReaction(?,?,?);`
+
+	var score float32
+	err := m.DB.
+		QueryRow(stmt, userID, postID, stars).
+		Scan(&score)
+
+	if err != nil {
+		return 0, err
+	}
+
+	return score, nil
 }
 
 func (m *BlogsModel) GetBlogScore(blogID string) (float32, error) {
@@ -270,4 +304,20 @@ func (m *BlogsModel) DeleteBlog(blogID string) error {
 	stmt := `CALL RealDeleteBlog(?);`
 	_, err := m.DB.Exec(stmt, blogID)
 	return err
+}
+
+func (m *BlogsModel) SetAuthorOfBlogs(blogs *[]data.PostByTitle) error {
+	stmt := `SELECT GetUsernameOf(?);`
+
+	for i := range *blogs {
+		err := m.DB.
+			QueryRow(stmt, (*blogs)[i].AuthorID).
+			Scan(&(*blogs)[i].AuthorName)
+
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
 }

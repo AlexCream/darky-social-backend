@@ -110,9 +110,3 @@ func (app *application) deleteBookmark(w http.ResponseWriter, r *http.Request) {
 
 	app.sendJsonResponse(w, http.StatusOK, &respuesta)
 }
-
-/*
-	router.Handler(http.MethodPost, "/api/blog/me/bookmark/:id", dynamic.ThenFunc(app.addBookmark))
-	router.Handler(http.MethodGet, "/api/blog/me/bookmark/", dynamic.ThenFunc(app.getBookmark))
-	router.Handler(http.MethodDelete, "/api/blog/me/bookmark/:id", dynamic.ThenFunc(app.deleteBookmark))
-*/

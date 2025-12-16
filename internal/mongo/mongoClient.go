@@ -61,43 +61,7 @@ func (m *MongoClient) GetBlogByID(blogid string, blog *data.Blog) error {
 	return nil
 }
 
-func (m *MongoClient) GetBlogsByIDArray(blogid []string) ([]data.FeedBody, error) {
-
-	collection := m.MDB.Database("darky_blogs").Collection("posts")
-
-	var posts []data.FeedBody
-
-	filter := bson.M{"_id": bson.M{"$in": blogid}}
-
-	cursor, err := collection.Find(context.TODO(), filter)
-
-	if err != nil {
-
-		return nil, err
-
-	}
-
-	defer cursor.Close(context.TODO())
-
-	for cursor.Next(context.TODO()) {
-
-		var post data.FeedBody
-
-		if err := cursor.Decode(&post); err != nil {
-
-			return nil, err
-
-		}
-
-		posts = append(posts, post)
-
-	}
-
-	return posts, nil
-
-}
-
-func (m *MongoClient) GetBlogsByIDArray2(recentPosts []data.RecentPost) ([]data.FeedBody, error) {
+func (m *MongoClient) GetBlogsByIDArray(recentPosts []data.RecentPost) ([]data.FeedBody, error) {
 	targetIDs := make([]string, 0, len(recentPosts))
 	sqlDataMap := make(map[string]data.RecentPost)
 
@@ -132,6 +96,7 @@ func (m *MongoClient) GetBlogsByIDArray2(recentPosts []data.RecentPost) ([]data.
 			post.Stars = sqlInfo.Rating
 			post.AuthorName = sqlInfo.AuthorName
 			post.MyReaction = sqlInfo.MyReaction
+			post.Favorite = sqlInfo.Favorite
 		}
 
 		posts = append(posts, post)
@@ -167,6 +132,77 @@ func (m *MongoClient) UpdateBlog(datos data.Blog) (*mongo.UpdateResult, error) {
 	}
 
 	return result, err
+}
+
+func (m *MongoClient) GetBlogsByTitle(title string, page int, blogs *[]data.PostByTitle) error {
+	const pageSize = 10
+	offset := page * pageSize
+
+	collection := m.MDB.Database("darky_blogs").Collection("posts")
+	ctx := context.TODO()
+
+	pipeline := mongo.Pipeline{
+		{{"$match", bson.M{
+			"status": true,
+			"title": bson.M{
+				"$regex":   title,
+				"$options": "i",
+			},
+		}}},
+		{{"$addFields", bson.M{
+			"popularity": bson.M{
+				"$multiply": bson.A{
+					"$metadata.views",
+					"$reactions",
+				},
+			},
+		}}},
+		{{"$sort", bson.M{
+			"popularity": -1,
+		}}},
+		{{"$skip", offset}},
+		{{"$limit", pageSize}},
+		{{"$project", bson.M{
+			"_id":       1,
+			"author_id": 1,
+			"title":     1,
+			"reactions": 1,
+		}}},
+	}
+
+	cursor, err := collection.Aggregate(ctx, pipeline)
+	if err != nil {
+		return err
+	}
+	defer cursor.Close(ctx)
+
+	if err := cursor.All(ctx, blogs); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func (m *MongoClient) SetBlogStatus(status bool, blog_id string) error {
+	collection := m.MDB.Database("darky_blogs").Collection("posts")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	update := bson.M{
+		"$set": bson.M{
+			"status":                    status,
+			"metadata.dates.updated_at": time.Now(),
+		},
+	}
+
+	filter := bson.M{"_id": blog_id}
+
+	_, err := collection.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return err
+	}
+
+	return err
 }
 
 /*

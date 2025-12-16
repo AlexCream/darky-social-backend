@@ -380,12 +380,12 @@ func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request)
 	id, err := validateSesion(app, r)
 
 	if err != nil {
-		app.serverError(w, err, err.Error())
+		app.serverError(w, err, "error al validar la sesion del usuario")
 		return
 	}
 
 	if id == 0 {
-		app.clientError(w, http.StatusBadRequest, "Sesion no iniciada")
+		app.clientError(w, http.StatusUnauthorized, "Sesion no iniciada")
 		return
 	}
 
@@ -406,6 +406,11 @@ func (app *application) getUserProfileMe(w http.ResponseWriter, r *http.Request)
 func (app *application) getUserProfileByUsername(w http.ResponseWriter, r *http.Request) {
 
 	username := strings.TrimSpace(r.URL.Query().Get("username"))
+
+	if len(username) < 3 {
+		app.clientError(w, http.StatusBadRequest, "añada el parametro username de longitud minima 3")
+		return
+	}
 
 	idprofile, err := app.profile.GetUserByUsername(username)
 

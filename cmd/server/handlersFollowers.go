@@ -239,7 +239,7 @@ func (app *application) countFollowersMe(w http.ResponseWriter, r *http.Request)
 	userID, err := validateSesion(app, r)
 
 	if err != nil {
-		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
+		app.clientError(w, http.StatusUnauthorized, "Debes inciar sesion")
 		return
 	}
 
@@ -328,8 +328,8 @@ func (app *application) ListFollowersMe(w http.ResponseWriter, r *http.Request) 
 func (app *application) ListFollowedsMe(w http.ResponseWriter, r *http.Request) {
 	userID, err := validateSesion(app, r)
 
-	if err != nil {
-		app.clientError(w, http.StatusBadRequest, "El parámetro 'id' debe ser un entero")
+	if err != nil || userID == 0 {
+		app.clientError(w, http.StatusUnauthorized, "El parámetro 'id' debe ser un entero")
 		return
 	}
 

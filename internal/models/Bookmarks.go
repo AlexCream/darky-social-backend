@@ -2,6 +2,8 @@ package models
 
 import (
 	"database/sql"
+
+	"darky.foxowdv.net/internal/data"
 )
 
 type BookmarkModel struct {
@@ -14,28 +16,41 @@ func (m *BookmarkModel) SqlAddBookmark(user_id int, blog_id string) error {
 	return err
 }
 
-func (m *BookmarkModel) SqlGetBookmarks(userID, offset int) (bool, []string, error) {
-	var postsIDs []string
+func (m *BookmarkModel) SqlGetBookmarks(userID, offset int) (bool, []data.RecentPost, error) {
+	var posts []data.RecentPost
 	stmt := `CALL GetBookmarksOfUser(?,?);`
 	rows, err := m.DB.Query(stmt, userID, offset)
 	if err != nil {
-		return false, postsIDs, err
+		return false, nil, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var postID string
-		if err := rows.Scan(&postID); err != nil {
-			return false, postsIDs, err
+		var id string
+		var rating float32
+		var author string
+		var reaction int
+		var favorite bool
+
+		if err := rows.Scan(&id, &rating, &author, &reaction, &favorite); err != nil {
+			return false, nil, err
 		}
-		postsIDs = append(postsIDs, postID)
+
+		post := data.RecentPost{
+			ID:         id,
+			Rating:     rating,
+			AuthorName: author,
+			MyReaction: reaction,
+			Favorite:   favorite,
+		}
+		posts = append(posts, post)
 	}
 
-	// Check for any error during iteration
 	if err = rows.Err(); err != nil {
-		return false, postsIDs, err
+		return false, nil, err
 	}
-	return true, postsIDs, nil
+
+	return true, posts, nil
 }
 
 func (m *BookmarkModel) SqlDeleteBookmark(user_id int, blog_id string) error {

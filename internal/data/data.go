@@ -137,13 +137,14 @@ type ReactionBody struct {
 
 type FeedBody struct {
 	// primitive.ObjectID se maneja automáticamente como el _id de Mongo
-	ID          string   `bson:"_id,omitempty" json:"id"`
+	ID          string   `bson:"_id" json:"id"`
 	AuthorID    int      `bson:"author_id" json:"author_id"`
-	AuthorName  string   `bson:"authorname" json:"authorname",omitempty`
+	AuthorName  string   `bson:"authorname" json:"authorname"`
 	Title       string   `bson:"title" json:"title"`
 	Description string   `bson:"description" json:"description"`
 	Stars       float32  `bson:"stars" json:"stars"`
 	MyReaction  int      `bson:"myreaction" json:"myreaction"`
+	Favorite    bool     `bson:"favorite" json:"favorite"`
 	Tags        []string `bson:"tags" json:"tags"`
 }
 
@@ -158,4 +159,17 @@ type RecentPost struct {
 	Rating     float32
 	AuthorName string
 	MyReaction int
+	Favorite   bool
+}
+
+type PostByTitle struct {
+	ID         string  `bson:"_id" json:"id"`
+	AuthorID   int     `bson:"author_id" json:"author_id"`
+	AuthorName string  `bson:"authorname" json:"authorname"`
+	Title      string  `bson:"title" json:"title"`
+	Stars      float32 `bson:"stars" json:"stars"`
+}
+
+type NewBlogScore struct {
+	Stars float32 `bson:"stars" json:"stars"`
 }
