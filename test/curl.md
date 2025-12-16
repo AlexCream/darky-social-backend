@@ -45,9 +45,11 @@ curl -k -v -b cookies.txt -X POST https://db-host/api/me/follow/11 -H "Content-T
 <!-- dejar de seguir a un usuario -->
 curl -k -v -b cookies.txt -X DELETE https://db-host/api/me/follow/11
 
+<!-- calificar un blog -->
+curl -k -v -b cookies.txt -X POST https://db-host/api/blog/me/reaction/yax5vB0OH3LZCICghV5WWM7P -H "Content-Type: application/json" -d '{"stars": 5}'
 
-
-
+<!-- logout -->
+curl -k -v -b cookies.txt -X POST https://db-host/api/auth/logout
 
 <!--  -->
 <!-- -v para ver detalles completos -->
