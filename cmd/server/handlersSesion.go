@@ -12,19 +12,21 @@ func (app *application) loginUser(w http.ResponseWriter, r *http.Request) {
 	decoder := json.NewDecoder(r.Body)
 	var inData data.UserLogin
 	err := decoder.Decode(&inData)
+
 	if err != nil {
 		app.serverError(w, err, "Datos de entrada inválidos")
 		return
 	}
 
 	success, id, err := app.user.Login(inData)
-	if err != nil {
-		app.serverError(w, err, "Error interno durante validacion")
-		return
-	}
 
 	if !success {
 		app.clientError(w, http.StatusBadRequest, "El correo o la contraseña son incorrectos")
+		return
+	}
+
+	if err != nil {
+		app.serverError(w, err, "Error interno durante validacion")
 		return
 	}
 
@@ -55,14 +57,14 @@ func (app *application) logoutUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	cookie := &http.Cookie{
-		Name: 		app.sessionManager.Cookie.Name,
-		Value: 		"",
-		Path: 		app.sessionManager.Cookie.Path,
-		Domain: 	app.sessionManager.Cookie.Domain,
-		MaxAge: 	-1,
-		HttpOnly: 	app.sessionManager.Cookie.HttpOnly,
-		Secure: 	app.sessionManager.Cookie.Secure,
-		SameSite: 	app.sessionManager.Cookie.SameSite,
+		Name:     app.sessionManager.Cookie.Name,
+		Value:    "",
+		Path:     app.sessionManager.Cookie.Path,
+		Domain:   app.sessionManager.Cookie.Domain,
+		MaxAge:   -1,
+		HttpOnly: app.sessionManager.Cookie.HttpOnly,
+		Secure:   app.sessionManager.Cookie.Secure,
+		SameSite: app.sessionManager.Cookie.SameSite,
 	}
 
 	http.SetCookie(w, cookie)
@@ -75,16 +77,14 @@ func (app *application) logoutUser(w http.ResponseWriter, r *http.Request) {
 	app.sendJsonResponse(w, http.StatusOK, &response)
 }
 
-
 func (app *application) checkSession(w http.ResponseWriter, r *http.Request) {
 	userID := app.sessionManager.GetInt(r.Context(), "authenticatedUserID")
-    if userID == 0 {
-        http.Error(w, "Unauthorized", http.StatusUnauthorized)
-        return
-    }
-    w.WriteHeader(http.StatusOK)
+	if userID == 0 {
+		http.Error(w, "Unauthorized", http.StatusUnauthorized)
+		return
+	}
+	w.WriteHeader(http.StatusOK)
 }
-
 
 func (app *application) refreshToken(w http.ResponseWriter, r *http.Request) {
 

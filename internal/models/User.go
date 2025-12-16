@@ -42,15 +42,12 @@ func (m *UserModel) Login(user data.UserLogin) (bool, int, error) {
 	}
 
 	result, err := verifyPassword(user.Password, password)
-	if err != nil {
-		return false, 0, err
-	}
 
 	if !result {
 		return false, 0, nil
 	}
 
-	return true, id, nil
+	return true, id, err
 }
 
 func (m *UserModel) CheckUsername(username string) (bool, error) {
