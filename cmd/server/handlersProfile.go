@@ -338,13 +338,13 @@ func (app *application) getUserProfileById(w http.ResponseWriter, r *http.Reques
 	p := httprouter.ParamsFromContext(r.Context())
 	id, err := strconv.Atoi(p.ByName("id"))
 
-	if err != nil {
-		app.serverError(w, err, "error interno del servidor")
+	if id == 0 {
+		app.clientError(w, http.StatusBadRequest, "identificador de perfil incorrecto")
 		return
 	}
 
-	if id == 0 {
-		app.clientError(w, http.StatusBadRequest, "identificador de perfil incorrecto")
+	if err != nil {
+		app.serverError(w, err, "error interno del servidor")
 		return
 	}
 
@@ -475,7 +475,7 @@ func (app *application) GetProfileMeConf(w http.ResponseWriter, r *http.Request)
 }
 
 func (app *application) getUsersLikeUsername(w http.ResponseWriter, r *http.Request) {
-	id, err := validateSesion(app, r)
+	id, _ := validateSesion(app, r)
 
 	username := strings.TrimSpace(r.URL.Query().Get("username"))
 
