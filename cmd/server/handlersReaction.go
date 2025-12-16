@@ -40,6 +40,13 @@ func (app *application) reactToBlog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	err = app.mongoClient.UpdateBlogScore(score, postID)
+
+	if err != nil {
+		app.serverError(w, err, "Error interno del servidor al actualizar el score del blog")
+		return
+	}
+
 	response := data.Response{
 		Data: data.NewBlogScore{
 			Stars: score,

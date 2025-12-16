@@ -205,6 +205,27 @@ func (m *MongoClient) SetBlogStatus(status bool, blog_id string) error {
 	return err
 }
 
+func (m *MongoClient) UpdateBlogScore(score float32, blog_id string) error {
+	collection := m.MDB.Database("darky_blogs").Collection("posts")
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	update := bson.M{
+		"$set": bson.M{
+			"reactions": score,
+		},
+	}
+
+	filter := bson.M{"_id": blog_id}
+
+	_, err := collection.UpdateOne(ctx, filter, update)
+	if err != nil {
+		return err
+	}
+
+	return err
+}
+
 /*
 collection.FindOne()
 collection.Find()
